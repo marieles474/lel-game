@@ -457,7 +457,7 @@ input[type=range]{height:28px;cursor:pointer;touch-action:pan-x}
   es=new EventSource(DB+'/admin.json');let tm=0;const h=()=>{clearTimeout(tm);tm=setTimeout(pullAdmin,150)};es.addEventListener('put',h);es.addEventListener('patch',h);es.onerror=()=>{}};
  const doc=p=>{const fp=map(p);return{
   async get(){return snap(dec(await req('GET',fp)))},
-  async set(d){const o={j:JSON.stringify(d)};if(fp.startsWith('saves/')){o.n=String(d&&d.n||'');o.h=String(d&&d.h||'');await req('PUT',fp,o);try{await req('PATCH','reg/'+fp.slice(6),{n:o.n,t:{'.sv':'timestamp'},pw:!!o.h})}catch(e){}}else await req('PUT',fp,o)},
+  async set(d){const o={j:JSON.stringify(d)};if(fp.startsWith('saves/')){o.n=String(d&&d.n||'');o.h=String(d&&d.h||'');await req('PUT',fp,o);try{const dd=d&&d.d||{},sus=window.saneData?window.saneData(dd):'';await req('PATCH','reg/'+fp.slice(6),{n:o.n,t:{'.sv':'timestamp'},pw:!!o.h,c:Math.round(+dd.lelcoins||0),sus:sus||null})}catch(e){}}else await req('PUT',fp,o)},
   async delete(){await req('DELETE',fp);if(fp.startsWith('saves/'))try{await req('DELETE','reg/'+fp.slice(6))}catch(e){}},
   onSnapshot(cb,er){if(fp.startsWith('admin/')){const l={k:fp.slice(6),cb};AL.add(l);openES();pullAdmin();return()=>AL.delete(l)}
    let on=true;const tick=async()=>{if(!on)return;try{cb(await this.get())}catch(e){er&&er(e)}};tick();const t=setInterval(tick,60000);return()=>{on=false;clearInterval(t)}}}};
@@ -911,8 +911,23 @@ async function cloudGet(n){if(!CLD)return null;try{const sn=await CLD.db.doc(cpa
 function accSave(){if(SW||!CUR||!AC[CUR])return;flush();AC[CUR].d=snap();AC[CUR].t=Date.now();accWrite();cloudPush()}
 function leave(){flush();if(CUR&&AC[CUR]){AC[CUR].d=snap();AC[CUR].t=Date.now()}else AC.__guest__={h:'',d:snap(),t:Date.now()}}
 let SW=false;function goTo(name,d){SW=true;try{localStorage.setItem('lelsess',Date.now())}catch(e){}applyData(d||{});CUR=name;accWrite();try{location.reload()}catch(e){SW=false}}
-const enc=o=>'LEL1.'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
-const dec=c=>{try{c=(c||'').trim();if(c.slice(0,5)!='LEL1.')return null;return JSON.parse(decodeURIComponent(escape(atob(c.slice(5)))))}catch(e){return null}};
+// códigos de progreso firmados: un código inventado (a mano o por una IA) no pasa la firma
+const SGK=['l3L-g4','x9Qz','k7Pw','mR2v'];
+const csig=t=>{let h=String(t.length*7919);for(let i=0;i<4;i++)h=String(hs(SGK[i]+'|'+h+'|'+t+'|'+SGK[3-i]));return Number(h).toString(36)};
+const enc=o=>{const b='LEL2.'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));return b+'.'+csig(b)};
+let DECERR='';
+const dec=c=>{DECERR='';try{c=(c||'').replace(/\s+/g,'');if(c.slice(0,5)=='LEL1.'){DECERR='este código es antiguo: crea uno nuevo desde la cuenta original';return null}
+ if(c.slice(0,5)!='LEL2.'){DECERR='código no válido';return null}const i=c.lastIndexOf('.');const b=c.slice(0,i),g=c.slice(i+1);if(!g||csig(b)!==g){DECERR='🤖 código falso o modificado: no se puede importar';return null}
+ const o=JSON.parse(decodeURIComponent(escape(atob(b.slice(5)))));const why=saneData(o&&o.d);if(why){DECERR='🤖 código rechazado: '+why;return null}return o}catch(e){DECERR='código no válido';return null}};
+// comprobación de datos imposibles (bots / trampas)
+function saneData(d){try{if(!d||typeof d!='object')return 'datos vacíos';const n=v=>v==null||v===''?0:+v;
+ const c=n(d.lelcoins);if(!isFinite(c)||c<0)return 'monedas imposibles';if(c>20000)return 'demasiadas monedas ('+c+')';
+ const st=d.lelstats?JSON.parse(d.lelstats):{};for(const k in st){const v=st[k];if(typeof v=='number'&&(!isFinite(v)||v<0||v>1e7))return 'estadísticas imposibles'}
+ if((st.rp||0)>3000)return 'rango imposible';
+ const ac=d.lelach?JSON.parse(d.lelach):{};if(Object.keys(ac).length>ACH.length)return 'logros imposibles';
+ const b=n(d.lelbest);if(!isFinite(b)||b<0||b>1e6)return 'récord imposible';
+ return ''}catch(e){return 'datos dañados'}}
+window.saneData=saneData;
 async function accDo(kind,n,p){const m=$('#accMsg');n=(n||'').trim();if(!okName(n)){m.textContent='nombre: de 2 a 16 letras, números, _ . -';return}
  if(isBanned(n)){m.textContent='esa cuenta está baneada';return}
  if(kind=='create'){if((['marietyles','mariequetes'].includes(n.toLowerCase())||['vpc714','elpollica33'].includes(n.toLowerCase()))&&!p){m.textContent='esa cuenta necesita contraseña';return}m.textContent='…';if(Object.keys(AC).some(k=>k.toLowerCase()==n.toLowerCase())){m.textContent='ese nombre ya existe';return}const ex=AC[n]||(await cloudGet(n));if(ex){m.textContent='ese nombre ya existe';return}
@@ -937,7 +952,7 @@ function accRender(){const B=$('#accBody');B.innerHTML='';conf='';
  const ta=document.createElement('textarea');ta.className='inp';ta.placeholder='código de progreso';ta.spellcheck=false;
  B.append(mk('row','código de progreso (para copiar o pasar a otro dispositivo)'),ta,
   bt('crear mi código',()=>{flush();const o={n:CUR||'invitado',h:CUR&&AC[CUR]?AC[CUR].h:'',d:snap()};ta.value=enc(o);ta.select();try{navigator.clipboard.writeText(ta.value).catch(()=>{})}catch(e){}msg.textContent='código listo: cópialo y guárdalo'}),
-  bt('importar este código',()=>{const o=dec(ta.value);if(!o||!okName(o.n||'')||!o.d){msg.textContent='código no válido';return}
+  bt('importar este código',()=>{const o=dec(ta.value);if(!o||!okName(o.n||'')||!o.d){msg.textContent=DECERR||'código no válido';return}
    if(AC[o.n]&&conf!=ta.value){conf=ta.value;msg.textContent='ya existe «'+o.n+'»: toca otra vez para sustituirla';return}
    leave();AC[o.n]={h:o.h||'',d:o.d,t:Date.now()};goTo(o.n,o.d)}));
  if(CUR)B.append(bt('borrar esta cuenta',()=>{if(conf!='del'){conf='del';msg.textContent='toca otra vez para borrarla del todo';return}
@@ -1073,7 +1088,7 @@ function admAcc(B,inp){B.append(mk('row','<b>cuentas</b>'));
  const nm=inp('');nm.placeholder='nombre de la cuenta';B.append(nm);
  const msg=mk('row',''),chips=mk('row',''),list=mk('row','');chips.style.cssText='gap:6px;flex-wrap:wrap;justify-content:center';B.append(chips,msg,list);const say=t=>{msg.textContent=t};
  let REG={};const loadReg=async()=>{if(!window.LELNET)return;try{REG=await LELNET.list();say('cuentas registradas en la nube: '+Object.keys(REG).length)}catch(e){const m=String(e&&e.message||e);say(m=='login'?'inicia sesión de admin para ver las cuentas':m=='permiso'?'ese email no es el admin de las reglas de Firebase':'error de la nube: '+m)}window.admAccRefresh()};setTimeout(loadReg,50);
- window.admAccRefresh=()=>{chips.innerHTML='';const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<2?'ahora':m<90?m+'min':m<2000?Math.round(m/60)+'h':Math.round(m/1440)+'d'};Object.keys(AC).filter(k=>k!='__guest__'&&!Object.keys(REG).some(r=>(REG[r].n||r).toLowerCase()==k.toLowerCase())).concat(Object.keys(REG).map(r=>REG[r].n||r)).forEach(k=>{const rg=REG[slug(k)];const c=mk('btn',k+(rg?' · '+ago(rg.t):''));c.style.cssText='min-width:0;padding:4px 12px;font-size:.9rem;box-shadow:0 2px 0 var(--ink)';c.onclick=()=>{nm.value=k};chips.append(c)});const b=[...new Set(Object.keys(BANL).concat(Object.keys(SH.bans)))];list.textContent=b.length?'baneadas: '+b.join(', '):'ninguna cuenta baneada'};
+ window.admAccRefresh=()=>{chips.innerHTML='';const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<2?'ahora':m<90?m+'min':m<2000?Math.round(m/60)+'h':Math.round(m/1440)+'d'};Object.keys(AC).filter(k=>k!='__guest__'&&!Object.keys(REG).some(r=>(REG[r].n||r).toLowerCase()==k.toLowerCase())).concat(Object.keys(REG).map(r=>REG[r].n||r)).forEach(k=>{const rg=REG[slug(k)];const c=mk('btn',(rg&&rg.sus?'🚩 ':'')+k+(rg?' · '+ago(rg.t)+(rg.c!=null?' · 🪙'+rg.c:''):''));c.style.cssText='min-width:0;padding:4px 12px;font-size:.9rem;box-shadow:0 2px 0 var(--ink)'+(rg&&rg.sus?';background:#ff8a8a':'');if(rg&&rg.sus)c.title='sospechosa: '+rg.sus;c.onclick=()=>{nm.value=k};chips.append(c)});const b=[...new Set(Object.keys(BANL).concat(Object.keys(SH.bans)))];list.textContent=b.length?'baneadas: '+b.join(', '):'ninguna cuenta baneada'};
  window.admAccRefresh();conf2='';
  const bt=(t,k,st)=>{const x=mk('btn',t);x.style.cssText='min-width:0;padding:6px 16px;font-size:1rem;box-shadow:0 3px 0 var(--ink);width:100%;'+(st||'');x.onclick=()=>{if(k=='clean'&&conf2!=nm.value){conf2=nm.value;say('toca otra vez para limpiar «'+nm.value+'»');return}conf2='';admAct(k,nm.value,say)};B.append(x)};
  bt('banear','ban','background:var(--bad);color:#fff;');bt('quitar ban','unban');bt('limpiar toda la cuenta','clean');bt('sacar de la cuenta','kick');
