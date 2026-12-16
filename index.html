@@ -312,19 +312,24 @@ body.compmode #cbar{display:block}
 body.compmode #game{background:linear-gradient(#ffd9d9,#fff1a0 30%)}
 body.compmode #stage{top:156px}
 body.compmode #game::before{content:"⚔️ COMPETITIVO · DIFÍCIL";position:absolute;bottom:calc(6px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;font-size:.75rem;font-weight:800;letter-spacing:.1em;color:#a1141a;opacity:.7;z-index:3;pointer-events:none}
-/* ===== v1.3 menú tematizado ===== */
-body.menuon.themed{background:var(--mbg)}
-body.menuon.themed #menu{--ink:var(--mink);color:var(--mink)}
-body.menuon.themed #menu .title h1,body.menuon.themed #menu h1{color:var(--mink)}
-body.menuon.themed #ver{color:var(--mink)}
+/* ===== v1.3 tema de la skin en TODO el juego ===== */
+body.themed{background:var(--mbg)!important;--ink:var(--mink);--blk:var(--mink);color:var(--mink)}
+body.themed .screen,body.themed #menu{--ink:var(--mink);color:var(--mink)}
+body.themed #menu .title h1,body.themed #menu h1{color:var(--mink)}
+body.themed #ver,body.themed #hud,body.themed #hud button,body.themed #hint{color:var(--mink)}
+body.themed .btn,body.themed .tile,body.themed .pill,body.themed .sk,body.themed .sc,body.themed .ach,body.themed input,body.themed select,body.themed textarea,body.themed .inp,body.themed #toast,body.themed .res,body.themed .react{--ink:#2b2400;--blk:#2b2400}
+body.themed .btn,body.themed .pill,body.themed input,body.themed select,body.themed .inp,body.themed #toast,body.themed .sk,body.themed .sc,body.themed .ach,body.themed .tile{color:#2b2400}
+body.themed #bar{background:rgba(127,127,127,.3)}body.themed #bar i{background:var(--mink)}
 #mdeco{position:fixed;inset:0;overflow:hidden;z-index:1;pointer-events:none;display:none}
-body.menuon.themed #mdeco{display:block}
+body.themed #mdeco{display:block}
 #mdeco span{position:absolute;bottom:-70px;opacity:.38;font-size:var(--fs);animation:mfloat linear infinite;will-change:transform}
+body.themed:not(.menuon) #mdeco span{opacity:.2}
 @keyframes mfloat{to{transform:translateY(-125vh) rotate(var(--r))}}
-body.menuon.themed #fall img{opacity:.16}
+body.themed #fall img{opacity:.16}
 body.arg #mdeco{display:none!important}
+body.compmode #mdeco{display:none!important}
 #cloudInfo{display:block!important;font-size:.95rem;text-align:center;line-height:1.5}
-body.menuon.themed #menu .title h1,body.menuon.themed #menu .title h1 *{color:var(--mink)!important;text-shadow:0 2px 10px rgba(0,0,0,.18)}
+body.themed #menu .title h1,body.themed #menu .title h1 *{color:var(--mink)!important;text-shadow:0 2px 10px rgba(0,0,0,.18)}
 </style></head>
 <body>
 <div id="fall"></div><div id="fxf"></div><div id="bounce"></div><div id="agWords"></div>
