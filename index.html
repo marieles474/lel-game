@@ -338,6 +338,9 @@ body.themed #menu .title h1,body.themed #menu .title h1 *{color:var(--mink)!impo
 .lbN{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lbR{font-size:.82rem;white-space:nowrap}
 .lbS{font-weight:800;white-space:nowrap}.lbS small{font-weight:600;opacity:.7}
+.alb{display:grid;grid-template-columns:44px 1fr 90px auto;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:var(--card);border:3px solid #2b2400;color:#2b2400;font-weight:600}
+.alb.albme{outline:3px solid #2fbf71}
+.albB{height:9px;border-radius:9px;background:rgba(0,0,0,.15);overflow:hidden}.albB i{display:block;height:100%;background:#a855f7;border-radius:9px}
 </style></head>
 <body>
 <div id="fall"></div><div id="fxf"></div><div id="bounce"></div><div id="agWords"></div>
@@ -1416,16 +1419,16 @@ function admCmds(B,inp){
  B.append(bt('🧹 borrar historial de órdenes',async()=>{if(!confirm('¿borrar todas las órdenes guardadas? (las ya recibidas no se deshacen)'))return;try{await DBH.doc('admin/cmds').set({});CMDS={};cmdList();st.textContent='✔ historial borrado'}catch(e){st.textContent='✖ no se pudo borrar'}}))}
 {const _a=admAcc;admAcc=function(B,inp){_a(B,inp);admCmds(B,inp)}}
 // ===== clasificación del competitivo =====
-const lbPush=()=>{try{if(!CUR||!online()||isBanned(CUR))return;LELNET.raw('PUT','lb/'+slug(CUR),{n:CUR,rp:Math.max(0,Math.min(3000,Math.round(S.rp||0))),w:S.compW||0,l:S.compL||0,t:{'.sv':'timestamp'}}).catch(()=>{})}catch(e){}};
+let lbPush=()=>{try{if(!CUR||!online()||isBanned(CUR))return;LELNET.raw('PUT','lb/'+slug(CUR),{n:CUR,rp:Math.max(0,Math.min(3000,Math.round(S.rp||0))),w:S.compW||0,l:S.compL||0,t:{'.sv':'timestamp'}}).catch(()=>{})}catch(e){}};
 {const _r=compResult;compResult=function(...a){const was=!!COMP.res;_r(...a);if(!was)lbPush()}}
 {const _a=applyCmds;applyCmds=function(){const r0=S.rp;_a();if(S.rp!==r0)lbPush()}}
-setTimeout(lbPush,6000);
+setTimeout(()=>lbPush(),6000);
 async function compBoard(){ctClear();CB.innerHTML='';CB.append(el('<div class="cTitle">🏆 CLASIFICACIÓN</div>'),el('<div class="cNote">los jugadores con más rango del competitivo</div>'));
  const box=el('<div class="lbBox"><div class="cNote">cargando…</div></div>');CB.append(box);
  const rf=mk('btn','🔄 actualizar');rf.onclick=compBoard;const back=mk('btn alt','volver');back.onclick=compLobby;CB.append(rf,back);
  if(!online()){box.innerHTML='<div class="cNote">la clasificación solo funciona en la web con la nube conectada</div>';return}
  try{const d=(await LELNET.raw('GET','lb'))||{},me=(CUR||'').toLowerCase();
-  const L=Object.values(d).filter(x=>x&&typeof x.n=='string'&&!isBanned(x.n)).sort((a,b)=>(b.rp||0)-(a.rp||0)||(b.w||0)-(a.w||0)||(a.t||0)-(b.t||0));
+  const L=Object.values(d).filter(x=>x&&typeof x.n=='string'&&((x.w||0)+(x.l||0)>0||(x.rp||0)>0)&&!isBanned(x.n)).sort((a,b)=>(b.rp||0)-(a.rp||0)||(b.w||0)-(a.w||0)||(a.t||0)-(b.t||0));
   box.innerHTML='';if(!L.length){box.innerHTML='<div class="cNote">todavía no hay nadie. ¡juega una partida competitiva con tu cuenta y sé el primero!</div>';return}
   const row=(x,i)=>{const r=RK[rkI(x.rp)],e=el(`<div class="lbRow${x.n.toLowerCase()==me?' lbme':''}${i<3?' top':''}"><span class="lbP">${i<3?['🥇','🥈','🥉'][i]:'#'+(i+1)}</span><span class="lbN"></span><span class="lbR" style="color:${r[2]}">${r[1]} ${r[0]}</span><span class="lbS">${x.rp||0}<small> pts</small></span></div>`);e.querySelector('.lbN').textContent=x.n;e.title=(x.w||0)+' victorias · '+(x.l||0)+' derrotas';return e};
   L.slice(0,50).forEach((x,i)=>box.append(row(x,i)));
@@ -1434,6 +1437,23 @@ async function compBoard(){ctClear();CB.innerHTML='';CB.append(el('<div class="c
   const tail=el('<div class="cNote" style="margin-top:6px"></div>');tail.textContent=!CUR?'crea una cuenta para aparecer en la clasificación':mi<0?'juega una partida competitiva para aparecer':'tu posición: #'+(mi+1)+' de '+L.length;box.append(tail)
  }catch(e){box.innerHTML='<div class="cNote">no se pudo cargar la clasificación</div>'}}
 {const _c=compLobby;compLobby=function(){_c();const b1=[...CB.querySelectorAll('.btn')].find(x=>x.textContent.includes('buscar partida'));const lb=mk('btn','🏆 clasificación');lb.onclick=compBoard;if(b1)b1.after(lb);else CB.append(lb)}}
+// ===== clasificación de logros =====
+const lbPush2=()=>{try{if(!CUR||!online()||isBanned(CUR))return;LELNET.raw('PUT','lb/'+slug(CUR),{n:CUR,rp:Math.max(0,Math.min(3000,Math.round(S.rp||0))),w:S.compW||0,l:S.compL||0,a:Object.keys(DONE).length,t:{'.sv':'timestamp'}}).catch(()=>{})}catch(e){}};
+lbPush=lbPush2;
+let lbA=-1,lbT=0;{const _c=achCheck;achCheck=function(){_c();const n=Object.keys(DONE).length;if(n!==lbA){lbA=n;clearTimeout(lbT);lbT=setTimeout(()=>lbPush(),3000)}}}
+async function achBoard(){const Lb=$('#achList');Lb.innerHTML='';const head=mk('row','<b>🏆 clasificación de logros</b>');head.style.cssText='justify-content:center;font-size:1.2rem;width:100%';
+ const back=mk('btn','← volver a mis logros');back.style.cssText='min-width:0;padding:6px 16px;font-size:1rem;width:100%;justify-content:center;text-align:center';back.onclick=achRender;
+ const box=mk('','<div class="row" style="justify-content:center">cargando…</div>');box.style.cssText='display:flex;flex-direction:column;gap:5px;width:100%';Lb.append(head,back,box);
+ if(!online()){box.innerHTML='<div class="row" style="justify-content:center;text-align:center">la clasificación solo funciona en la web con la nube conectada</div>';return}
+ try{const d=(await LELNET.raw('GET','lb'))||{},me=(CUR||'').toLowerCase(),T=ACH.length;
+  const L=Object.values(d).filter(x=>x&&typeof x.n=='string'&&(x.a||0)>0&&!isBanned(x.n)).sort((a,b)=>(b.a||0)-(a.a||0)||(a.t||0)-(b.t||0));box.innerHTML='';
+  if(!L.length){box.innerHTML='<div class="row" style="justify-content:center;text-align:center">todavía no hay nadie. ¡consigue logros con tu cuenta!</div>';return}
+  const row=(x,i)=>{const e=mk('alb'+(x.n.toLowerCase()==me?' albme':''),`<span class="lbP">${i<3?['🥇','🥈','🥉'][i]:'#'+(i+1)}</span><span class="lbN"></span><span class="albB"><i style="width:${Math.min(100,(x.a||0)/T*100)}%"></i></span><span class="lbS">${x.a}<small>/${T}</small></span>`);e.querySelector('.lbN').textContent=x.n;return e};
+  L.slice(0,50).forEach((x,i)=>box.append(row(x,i)));const mi=L.findIndex(x=>x.n.toLowerCase()==me);if(mi>=50)box.append(row(L[mi],mi));
+  const t=mk('row','');t.style.cssText='justify-content:center;font-size:.9rem;opacity:.8';t.textContent=!CUR?'crea una cuenta para aparecer en la clasificación':mi<0?'consigue tu primer logro para aparecer':'tu posición: #'+(mi+1)+' de '+L.length;box.append(t)
+ }catch(e){box.innerHTML='<div class="row" style="justify-content:center">no se pudo cargar la clasificación</div>'}}
+{const _r=achRender;achRender=function(){_r();const Lb=$('#achList'),b=mk('btn','🏆 clasificación de logros');b.style.cssText='min-width:0;padding:8px 16px;font-size:1.05rem;width:100%;justify-content:center;text-align:center;background:#a855f7;color:#fff';b.onclick=achBoard;Lb.prepend(b)}}
+// en la clasificación del competitivo, solo quien ha jugado
 window.argReady=true;
 if(argIdx>=0&&cfg.skin==argIdx){skEls[argIdx].lastChild.textContent='SPREAD SPREAD SPREAD';argEnable()}
 </script><script>if("serviceWorker"in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
