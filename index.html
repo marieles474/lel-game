@@ -371,6 +371,8 @@ body.themed #menu .title h1,body.themed #menu .title h1 *{color:var(--mink)!impo
 
   <div class="big">configuraciones</div>
   <div class="row">sonido <button class="btn" style="min-width:140px" id="tSound"></button></div>
+  <div class="row">música <button class="btn" style="min-width:140px" id="tMus"></button></div>
+  <div class="row">volumen <input type="range" id="rVol" min="0" max="100" step="5" style="width:130px;accent-color:#2b2400"><b id="nVol">70</b></div>
   <div class="row">animaciones <button class="btn" style="min-width:140px" id="tFx"></button></div>
   <div class="row">caritas saltarinas <input type="range" id="rBn" min="0" max="40" style="width:130px;accent-color:#2b2400"><b id="nBn">0</b></div>
   <div class="row">dificultad <button class="btn" style="min-width:140px" id="tDiff"></button></div>
@@ -1454,6 +1456,17 @@ async function achBoard(){const Lb=$('#achList');Lb.innerHTML='';const head=mk('
  }catch(e){box.innerHTML='<div class="row" style="justify-content:center">no se pudo cargar la clasificación</div>'}}
 {const _r=achRender;achRender=function(){_r();const Lb=$('#achList'),b=mk('btn','🏆 clasificación de logros');b.style.cssText='min-width:0;padding:8px 16px;font-size:1.05rem;width:100%;justify-content:center;text-align:center;background:#a855f7;color:#fff';b.onclick=achBoard;Lb.prepend(b)}}
 // en la clasificación del competitivo, solo quien ha jugado
+
+// ===== configuraciones: quitar música y volumen =====
+if(cfg.mus===undefined)cfg.mus=true;if(cfg.vol===undefined)cfg.vol=70;
+player.volume=Math.max(0,Math.min(1,cfg.vol/100));
+{const _pp=player.play.bind(player);player.play=function(){if(cfg.mus===false)return Promise.resolve();return _pp()}}
+if(cfg.mus===false)player.pause();
+{const _ps=playSong;playSong=function(i){if(cfg.mus===false){cfg.mus=true;save();paintCfg()}_ps(i)}}
+$('#tMus').onclick=()=>{cfg.mus=!cfg.mus;save();paintCfg();if(cfg.mus){player.play().catch(()=>{})}else player.pause();upd()};
+$('#rVol').oninput=e=>{cfg.vol=+e.target.value;player.volume=cfg.vol/100;$('#nVol').textContent=cfg.vol;save()};
+{const _p=paintCfg;paintCfg=function(){_p();$('#tMus').textContent=cfg.mus?'sí':'no';$('#rVol').value=cfg.vol;$('#nVol').textContent=cfg.vol}}
+paintCfg();
 window.argReady=true;
 if(argIdx>=0&&cfg.skin==argIdx){skEls[argIdx].lastChild.textContent='SPREAD SPREAD SPREAD';argEnable()}
 </script><script>if("serviceWorker"in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
