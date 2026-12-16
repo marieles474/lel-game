@@ -1,5 +1,11 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffd000">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="lel game">
 <meta name="color-scheme" content="only light">
 <meta name="supported-color-schemes" content="light">
 <meta name="darkreader-lock">
@@ -1219,4 +1225,5 @@ const easyNR=()=>CLS&&!COMP.on&&cfg.dl==0;
 {const _p=paintCfg;paintCfg=function(){_p();let n=$('#diffNote');if(!n){const r=$('#tDiff').closest('.row')||$('#tDiff').parentElement;n=document.createElement('div');n.id='diffNote';n.style.cssText='font-size:.85rem;opacity:.75;text-align:center;width:100%';r.after(n)}n.textContent=cfg.dl==0?'en fácil (modo clásico) no ganas monedas ni logros':'la dificultad no afecta al modo competitivo (siempre difícil)'};paintCfg()}
 window.argReady=true;
 if(argIdx>=0&&cfg.skin==argIdx){skEls[argIdx].lastChild.textContent='SPREAD SPREAD SPREAD';argEnable()}
-</script></body></html>
+</script><script>if("serviceWorker"in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body></html>
