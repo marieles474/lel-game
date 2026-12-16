@@ -45,7 +45,7 @@ h1{font-size:clamp(2.6rem,12vw,4.6rem);margin:0;font-weight:600;letter-spacing:-
 #stage{position:absolute;left:0;right:0;top:118px;bottom:0;overflow:hidden;touch-action:none}
 .intro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
 .intro h2{font-size:2.6rem;margin:4px 0}.intro small,.intro p{opacity:.65;font-size:1.15rem;margin:0}
-.res{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:3.4rem;font-weight:600;background:color-mix(in srgb,var(--bg) 70%,transparent);animation:pop .35s cubic-bezier(.2,1.6,.4,1);z-index:5}
+.res{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:3.4rem;font-weight:600;background:color-mix(in srgb,var(--skc,var(--bg)) 72%,transparent);animation:pop .35s cubic-bezier(.2,1.6,.4,1);z-index:5}
 .res.ok{color:var(--ok)}.res.bad{color:var(--bad)}
 .face{position:absolute;width:64px;cursor:pointer;animation:pop .25s both}
 .face img,.cell img{width:100%;display:block;pointer-events:none}
@@ -309,7 +309,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 #cbar .cbt i{display:block;height:100%;width:0;border-radius:9px;transition:width .4s}
 #cbar .cbme i{background:#2fbf71}#cbar .cbop i{background:#e0242c}
 body.compmode #cbar{display:block}
-body.compmode #game{background:linear-gradient(#ffd9d9,#fff1a0 30%)}
+body.compmode #game{background:linear-gradient(rgba(214,28,38,.55),rgba(214,28,38,.18) 16%,rgba(214,28,38,0) 30%)}
 body.compmode #stage{top:156px}
 body.compmode #game::before{content:"⚔️ COMPETITIVO · DIFÍCIL";position:absolute;bottom:calc(6px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;font-size:.75rem;font-weight:800;letter-spacing:.1em;color:#a1141a;opacity:.7;z-index:3;pointer-events:none}
 /* ===== v1.3 tema de la skin en TODO el juego ===== */
@@ -327,7 +327,6 @@ body.themed:not(.menuon) #mdeco span{opacity:.2}
 @keyframes mfloat{to{transform:translateY(-125vh) rotate(var(--r))}}
 body.themed #fall img{opacity:.16}
 body.arg #mdeco{display:none!important}
-body.compmode #mdeco{display:none!important}
 #cloudInfo{display:block!important;font-size:.95rem;text-align:center;line-height:1.5}
 body.themed #menu .title h1,body.themed #menu .title h1 *{color:var(--mink)!important;text-shadow:0 2px 10px rgba(0,0,0,.18)}
 </style></head>
@@ -428,7 +427,7 @@ body.themed #menu .title h1,body.themed #menu .title h1 *{color:var(--mink)!impo
  let tok=null,exp=0;
  async function idTok(){const rt=LS.g('lelfb');if(!rt)return null;if(tok&&Date.now()<exp-60000)return tok;
   try{const r=await fetch(STK,{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(rt)});const j=await r.json();if(!r.ok||!j.id_token){LS.s('lelfb',null);LS.s('lelfbe',null);return null}tok=j.id_token;exp=Date.now()+(+j.expires_in||3600)*1000;if(j.refresh_token)LS.s('lelfb',j.refresh_token);return tok}catch(e){return null}}
- const map=p=>{let m;if(m=/^admin\/(bans|kicks|cleans)$/.exec(p))return 'admin/'+m[1];if(m=/^data\/users\/[^/]+\/lists\/saves\/([a-z0-9_-]+)$/.exec(p))return 'saves/'+m[1];throw new Error('ruta')};
+ const map=p=>{let m;if(m=/^admin\/(bans|kicks|cleans|cmds)$/.exec(p))return 'admin/'+m[1];if(m=/^data\/users\/[^/]+\/lists\/saves\/([a-z0-9_-]+)$/.exec(p))return 'saves/'+m[1];throw new Error('ruta')};
  const url=async(fp,auth)=>{let u=DB+'/'+fp+'.json';const t=auth?await idTok():null;if(t)u+='?auth='+encodeURIComponent(t);return u};
  const req=async(m,fp,body)=>{const r=await fetch(await url(fp,true),{method:m,headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined});const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error(r.status==401||r.status==403?'permiso':(j&&j.error)||('http '+r.status));return j};
  const dec=v=>{if(v==null)return null;try{return JSON.parse(v.j)}catch(e){return null}};
@@ -554,8 +553,8 @@ games.push(
 
 // minijuegos 3D
 if(window.THREE){
-const tx={},tex=()=>tx[IMG]||(tx[IMG]=new THREE.TextureLoader().load(IMG));
-const face3=z=>{const p=new THREE.Sprite(new THREE.SpriteMaterial({map:tex()}));p.scale.set(z,z,1);return p};
+const tx={},tex=()=>{if(tx[IMG])return tx[IMG];const cv=document.createElement('canvas');cv.width=cv.height=256;const t=new THREE.CanvasTexture(cv),im=new Image();im.onload=()=>{const g=cv.getContext('2d');g.clearRect(0,0,256,256);g.drawImage(im,0,0,256,256);t.needsUpdate=true};im.src=IMG;tx[IMG]=t;return t};
+const face3=z=>{const p=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(),transparent:true,alphaTest:.05}));p.scale.set(z,z,1);return p};
 const T3=(b,need,place)=>{if(window.gl3){gl3.dispose();gl3.forceContextLoss&&gl3.forceContextLoss();removeEventListener('resize',window.f3)}const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%';b.append(r.domElement);window.gl3=r;const s=new THREE.Scene(),c=new THREE.PerspectiveCamera(60,1,.1,100),d=new THREE.DirectionalLight(0xffffff,.8);s.add(new THREE.HemisphereLight(0xffffff,0x886600,1));d.position.set(3,6,4);s.add(d);const K={v:1};const fit=()=>{const W=b.clientWidth||320,H=b.clientHeight||480;r.setSize(W,H,false);c.aspect=W/H;c.updateProjectionMatrix();K.v=Math.max(1,need/c.aspect);place(K.v,c)};window.f3=fit;addEventListener('resize',fit);fit();return{r,s,c,K}};
 const vis=c=>{const hh=Math.tan(Math.PI/6)*c.position.z;return{hh,hw:hh*c.aspect}};
 const L3=f=>{let last=performance.now();const lp=t=>{if(ended)return;const dt=Math.min(.05,(t-last)/1000);last=t;f(dt);raf=requestAnimationFrame(lp)};raf=requestAnimationFrame(lp)};
@@ -1336,6 +1335,7 @@ const MT={
  'rango imposible':['radial-gradient(circle at 50% 40%,#2a0000,#000 75%)','#ffffff','💀⚡']};
 const MD=document.createElement('div');MD.id='mdeco';document.body.prepend(MD);
 function applyTheme(i){const k=skins[i],t=k&&MT[k.n],b=document.body;MD.innerHTML='';
+ {let c=null;try{const m=/fill="(#[0-9a-fA-F]{3,6})"/.exec(decodeURIComponent(String((k&&(k.cur||k.s))||'')));if(m)c=m[1]}catch(e){}if(c&&!/^#(000|111|0a0a0a|120000)/i.test(c))b.style.setProperty('--skc',c);else b.style.removeProperty('--skc')}
  if(!t){b.style.removeProperty('--mbg');b.style.removeProperty('--mink');b.classList.remove('themed');return}
  b.style.setProperty('--mbg',t[0]);b.style.setProperty('--mink',t[1]);b.classList.add('themed');
  const em=[...new Intl.Segmenter('es',{granularity:'grapheme'}).segment(t[2])].map(x=>x.segment).filter(x=>x.trim());
@@ -1356,6 +1356,56 @@ async function cloudInfo(){const e=$('#cloudInfo');if(!e)return;const w=whereTxt
 const RKS=['rango bronce','rango platino','rango oro','rango magma','rango surrealista','rango imposible'];
 function rankRewards(){RKS.forEach((n,t)=>{if((S.rp||0)>=(t+1)*300&&!UNL.has(n)){UNL.add(n);achSave();refreshLocks();toast('🎁 ¡skin «'+n+'» desbloqueada!')}})}
 rankRewards();
+// ===== v1.3: comandos del admin (por la nube) =====
+let CMDX={};try{CMDX=JSON.parse(localStorage.getItem('lelcmdx')||'{}')}catch(e){}
+if(!AK.includes('lelcmdx'))AK.push('lelcmdx');
+const cmdSave=()=>{try{localStorage.setItem('lelcmdx',JSON.stringify(CMDX))}catch(e){}};
+let CMDS={};
+const SKN=k=>!!(k.shop||k.lock)&&!k.arg&&!k.custom;
+function adminPopup(txt){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:20px';
+ const c=document.createElement('div');c.style.cssText='background:#fff8d6;color:#2b2400;border:4px solid #2b2400;border-radius:20px;padding:20px 22px;max-width:420px;width:100%;text-align:center;box-shadow:0 8px 0 #2b2400;font-weight:600';
+ const h=document.createElement('div');h.style.cssText='font-size:1.4rem;font-weight:800;margin-bottom:10px';h.textContent='📢 mensaje del admin';const p=document.createElement('div');p.style.cssText='font-size:1.1rem;white-space:pre-wrap;word-break:break-word;margin-bottom:14px';p.textContent=txt;
+ const b=document.createElement('button');b.className='btn';b.textContent='vale';b.style.cssText='min-width:0;width:100%;justify-content:center;text-align:center';b.onclick=()=>o.remove();c.append(h,p,b);o.append(c);document.body.append(o);beep(660,.15)}
+function applyCmds(){const ln=(CUR||'').toLowerCase(),now=Date.now();let ch=false;
+ Object.entries(CMDS||{}).sort((a,b)=>(a[1].t||0)-(b[1].t||0)).forEach(([id,c])=>{if(!c||CMDX[id])return;const all=c.to=='*';if(all?(now-(c.t||0)>7*864e5):(!ln||c.to!=ln))return;
+  CMDX[id]=1;ch=true;const v=c.v;
+  try{if(c.k=='coins+'){coins=Math.max(0,coins+(+v||0));svc();toast((+v>=0?'🎁 el admin te ha dado ':'💸 el admin te ha quitado ')+Math.abs(+v)+' 🪙')}
+  else if(c.k=='coins='){coins=Math.max(0,+v||0);svc();toast('🪙 el admin ha puesto tus monedas en '+coins)}
+  else if(c.k=='skin'){const L=v=='*'?skins.filter(SKN):skins.filter(k=>k.n==v);L.forEach(k=>{if(k.shop)OWN.add(k.n);if(k.lock)UNL.add(k.n)});ownSave();achSave();refreshLocks();toast('🎨 el admin te ha dado '+(v=='*'?'todas las skins':'la skin «'+v+'»'))}
+  else if(c.k=='rp'){S.rp=Math.max(0,+v||0);S.rankMax=Math.max(S.rankMax||0,rkI(S.rp));achSave();rankRewards();toast('🏆 el admin ha puesto tu rango en '+rkTxt(S.rp))}
+  else if(c.k=='msg'){adminPopup(String(v||''))}
+  else if(c.k=='ach'){ACH.forEach(a=>{DONE[a[0]]=1;if(a[3].s)UNL.add(a[3].s)});achSave();refreshLocks();toast('🏆 el admin te ha completado todos los logros')}
+  }catch(e){}});
+ if(ch){cmdSave();try{$('#wal').innerHTML='🪙 <b>'+coins+'</b>';hud()}catch(e){}}}
+// escuchar las órdenes cuando la nube esté lista
+{const iv=setInterval(()=>{if(!DBH)return;clearInterval(iv);try{DBH.doc('admin/cmds').onSnapshot(sn=>{CMDS=sn.exists?(sn.data()||{}):{};applyCmds();if(window.cmdList)cmdList()},()=>{})}catch(e){}},700);setTimeout(()=>clearInterval(iv),60000)}
+async function sendCmd(to,k,v){if(!DBH)return false;try{const r=DBH.doc('admin/cmds'),sn=await r.get(),cur=sn.exists?Object.assign({},sn.data()):{},now=Date.now();
+  Object.keys(cur).forEach(id=>{if(now-(cur[id].t||0)>30*864e5)delete cur[id]});
+  const id='c'+now.toString(36)+Math.random().toString(36).slice(2,6);cur[id]={to,k,v,t:now};await r.set(cur);CMDS=cur;if(to=='*'||to==(CUR||'').toLowerCase())applyCmds();return true}catch(e){return false}}
+function admCmds(B,inp){
+ B.append(mk('row','<b>comandos</b>'));const nt=mk('row',DBH?'las órdenes llegan al momento si la persona está jugando, o la próxima vez que entre en su cuenta':'⚠ sin nube: los comandos no se pueden enviar');nt.style.cssText='font-size:.85rem;opacity:.8;text-align:center';B.append(nt);
+ const nm=B.querySelector('input[placeholder="nombre de la cuenta"]');
+ const st=mk('row','');st.style.cssText='font-size:.95rem;text-align:center;min-height:1.2em';
+ let all=false;const ab=mk('btn','destino: la cuenta de arriba');const sb='min-width:0;padding:6px 14px;font-size:1rem;box-shadow:0 3px 0 var(--ink);width:100%;';ab.style.cssText=sb;
+ ab.onclick=()=>{all=!all;ab.textContent=all?'destino: 🌍 TODOS los jugadores':'destino: la cuenta de arriba';ab.style.background=all?'#ffb02e':''};B.append(ab);
+ const who=()=>{if(all)return '*';const n=(nm&&nm.value||'').trim().toLowerCase();if(!n){st.textContent='escribe o toca el nombre de una cuenta arriba (o elige TODOS)';return null}return n};
+ const go=async(k,v,label)=>{const to=who();if(to==null)return;if(to=='*'&&!confirm('¿enviar «'+label+'» a TODOS los jugadores?'))return;st.textContent='enviando…';const ok=await sendCmd(to,k,v);st.textContent=ok?'✔ '+label+' → '+(to=='*'?'todos':to):'✖ la nube no aceptó la orden (¿has entrado como admin?)'};
+ const num=inp('');num.type='number';num.placeholder='cantidad (ej. 50, o -20 para quitar)';B.append(num);
+ const row2=mk('row','');row2.style.cssText='width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px';
+ const bt=(t,f)=>{const x=mk('btn',t);x.style.cssText=sb;x.onclick=f;return x};
+ const nv=()=>{const v=Math.round(+num.value);if(!num.value||isNaN(v)){st.textContent='pon un número';return null}return v};
+ row2.append(bt('🪙 dar monedas',()=>{const v=nv();if(v!=null)go('coins+',v,(v>=0?'+':'')+v+' 🪙')}),bt('🪙 poner monedas',()=>{const v=nv();if(v!=null&&v>=0)go('coins=',v,'monedas = '+v)}),
+  bt('🏆 poner puntos de rango',()=>{const v=nv();if(v!=null&&v>=0)go('rp',v,'rango = '+rkTxt(v)+' ('+v+' pts)')}),bt('🏆 reiniciar rango',()=>go('rp',0,'rango reiniciado')));B.append(row2);
+ const sel=document.createElement('select');sel.className='inp';sel.style.width='100%';sel.innerHTML='<option value="*">⭐ todas las skins</option>'+skins.filter(SKN).map(k=>'<option>'+k.n+'</option>').join('');B.append(sel);
+ const row3=mk('row','');row3.style.cssText='width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px';row3.append(bt('🎨 dar skin',()=>go('skin',sel.value,sel.value=='*'?'todas las skins':'skin '+sel.value)),bt('🏆 completar logros',()=>go('ach',1,'todos los logros')));B.append(row3);
+ const msg=document.createElement('textarea');msg.className='inp';msg.rows=2;msg.maxLength=300;msg.placeholder='mensaje (sale como ventana al jugador)';msg.style.cssText='width:100%;resize:vertical;font:inherit';B.append(msg);
+ B.append(bt('📢 enviar mensaje',()=>{const t=msg.value.trim();if(!t){st.textContent='escribe un mensaje';return}go('msg',t,'mensaje').then(()=>{msg.value=''})}));
+ B.append(st);
+ const lst=mk('row','');lst.style.cssText='font-size:.8rem;opacity:.8;text-align:left;width:100%;display:block;line-height:1.4';B.append(lst);
+ const KN={'coins+':'monedas','coins=':'poner monedas','skin':'skin','rp':'rango','msg':'mensaje','ach':'logros'};
+ window.cmdList=()=>{const e=Object.entries(CMDS||{}).sort((a,b)=>(b[1].t||0)-(a[1].t||0)).slice(0,6);lst.innerHTML=e.length?'<b>últimas órdenes:</b><br>':'';e.forEach(([id,c])=>{const d=document.createElement('div');d.textContent='· '+(c.to=='*'?'🌍 todos':c.to)+' → '+(KN[c.k]||c.k)+': '+String(c.v).slice(0,40);lst.append(d)})};cmdList();
+ B.append(bt('🧹 borrar historial de órdenes',async()=>{if(!confirm('¿borrar todas las órdenes guardadas? (las ya recibidas no se deshacen)'))return;try{await DBH.doc('admin/cmds').set({});CMDS={};cmdList();st.textContent='✔ historial borrado'}catch(e){st.textContent='✖ no se pudo borrar'}}))}
+{const _a=admAcc;admAcc=function(B,inp){_a(B,inp);admCmds(B,inp)}}
 window.argReady=true;
 if(argIdx>=0&&cfg.skin==argIdx){skEls[argIdx].lastChild.textContent='SPREAD SPREAD SPREAD';argEnable()}
 </script><script>if("serviceWorker"in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
