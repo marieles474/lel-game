@@ -742,7 +742,8 @@ function admModRender(B){
  const sel=document.createElement('select');sel.className='inp';sel.style.width='170px';sel.innerHTML='<option value="">todos (al azar)</option>'+games.map(g=>'<option>'+g.name+'</option>').join('');sel.value=AD.forced;sel.onchange=()=>{AD.forced=sel.value;adSave()};row('minijuego fijo',sel);
  B.append(sm('desactivar trampas',()=>{AD.x3=AD.btn=false;AD.forced=''},';width:100%'))}
 function admRender(){const B=$('#admBody');B.innerHTML='';
- if(!AD.on){B.innerHTML='<div class="row">solo disponible en la cuenta marietyles</div>';return}
+ if(CUR.toLowerCase()=='marietyles'){B.innerHTML='<div style="font-size:clamp(4rem,22vw,9rem);font-weight:800;text-align:center;line-height:1;animation:pop .5s cubic-bezier(.2,1.6,.4,1) both;padding:30px 0">SIKE!</div>';beep(220,.25);return}
+ if(!AD.on){B.innerHTML='<div class="row">solo disponible para el admin</div>';return}
  if(AD.mod){admModRender(B);return}
  const row=(t,el)=>{const r=mk('row','<span>'+t+'</span>');r.style.cssText='width:100%;justify-content:space-between';r.append(el);B.append(r)};
  const sm=(txt,f,st)=>{const x=mk('btn',txt);x.style.cssText='min-width:0;padding:6px 16px;font-size:1rem;box-shadow:0 3px 0 var(--ink)'+(st||'');x.onclick=()=>{f();adSave();admRender()};return x};
@@ -914,7 +915,7 @@ const enc=o=>'LEL1.'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 const dec=c=>{try{c=(c||'').trim();if(c.slice(0,5)!='LEL1.')return null;return JSON.parse(decodeURIComponent(escape(atob(c.slice(5)))))}catch(e){return null}};
 async function accDo(kind,n,p){const m=$('#accMsg');n=(n||'').trim();if(!okName(n)){m.textContent='nombre: de 2 a 16 letras, números, _ . -';return}
  if(isBanned(n)){m.textContent='esa cuenta está baneada';return}
- if(kind=='create'){if((n.toLowerCase()=='marietyles'||['vpc714','elpollica33'].includes(n.toLowerCase()))&&!p){m.textContent='esa cuenta necesita contraseña';return}m.textContent='…';if(Object.keys(AC).some(k=>k.toLowerCase()==n.toLowerCase())){m.textContent='ese nombre ya existe';return}const ex=AC[n]||(await cloudGet(n));if(ex){m.textContent='ese nombre ya existe';return}
+ if(kind=='create'){if((['marietyles','mariequetes'].includes(n.toLowerCase())||['vpc714','elpollica33'].includes(n.toLowerCase()))&&!p){m.textContent='esa cuenta necesita contraseña';return}m.textContent='…';if(Object.keys(AC).some(k=>k.toLowerCase()==n.toLowerCase())){m.textContent='ese nombre ya existe';return}const ex=AC[n]||(await cloudGet(n));if(ex){m.textContent='ese nombre ya existe';return}
   flush();const fg=!CUR;if(fg)AC.__guest__={h:'',d:snap(),t:Date.now()};else if(AC[CUR])AC[CUR].d=snap();
   AC[n]={h:phash(n,p),d:fg?snap():{},t:Date.now()};
   if(fg){CUR=n;accWrite();cloudPush();$('#bAcc').textContent='cuenta · '+n;admSync();toast('cuenta creada · tu progreso ya está en ella');SESS=Date.now();try{localStorage.setItem('lelsess',SESS)}catch(e){}accRender()}else goTo(n,{});return}
@@ -943,7 +944,7 @@ function accRender(){const B=$('#accBody');B.innerHTML='';conf='';
   const n=CUR;delete AC[n];if(CLD)try{CLD.db.doc(cpath(n)).delete()}catch(e){}const g=AC.__guest__;goTo('',g&&g.d)},'background:var(--bad);color:#fff'))}
 $('#bAcc').onclick=()=>{accRender();show('acc')};
 const MODS=['vpc714','elpollica33'];const isMod=()=>MODS.includes(CUR.toLowerCase());
-function admSync(){const full=CUR.toLowerCase()=='marietyles';AD.mod=!full&&isMod();AD.on=full||AD.mod;if(!AD.on){AD.god=AD.win=AD.x3=AD.btn=false;AD.forced=''}if(AD.mod){AD.god=AD.win=false;AD.lv=1}adSave();$('#bAdm').style.display=AD.on?'':'none'}
+function admSync(){const full=CUR.toLowerCase()=='mariequetes';AD.mod=!full&&isMod();AD.on=full||AD.mod;if(!AD.on){AD.god=AD.win=AD.x3=AD.btn=false;AD.forced=''}if(AD.mod){AD.god=AD.win=false;AD.lv=1}adSave();$('#bAdm').style.display=AD.on||CUR.toLowerCase()=='marietyles'?'':'none'}
 admSync();
 $('#bAcc').textContent=CUR?'cuenta · '+CUR:'cuenta';
 setInterval(accSave,5000);addEventListener('pagehide',accSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)accSave()});
@@ -1041,7 +1042,7 @@ games.push(
  [1,2,3,4,5,6,7,8,9,'⌫',0,'✔'].forEach(k=>{const x=mk('btn',String(k));x.style.cssText='min-width:0;padding:0;height:54px;font-size:1.5rem;display:flex;align-items:center;justify-content:center';x.onpointerdown=()=>{if(!on)return;if(k==='⌫')got=got.slice(0,-1);else if(k==='✔')return end(got==code);else if(got.length<L){got+=k;beep(400+got.length*50,.04)}d.textContent=got.padEnd(L,'_');if(got.length==L){on=false;T(()=>end(got==code),250)}};pad.append(x)});
  T(()=>{on=true;d.textContent='_'.repeat(L);c.textContent='escribe el código'},Math.max(1300,L*650/Math.min(cfg.diff,1.8)))}});
 // ===== ADMIN: solo la cuenta marietyles =====
-const isAdm=()=>CUR.toLowerCase()==='marietyles';
+const isAdm=()=>CUR.toLowerCase()==='mariequetes';
 let DBH=null,DEV='',SESS=0,BANL={},SEEN={},conf2='';
 try{DEV=localStorage.getItem('lelid')||'';if(!DEV){DEV=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('lelid',DEV)}SESS=+localStorage.getItem('lelsess')||0;if(!SESS){SESS=Date.now();localStorage.setItem('lelsess',SESS)}BANL=JSON.parse(localStorage.getItem('lelban')||'{}');SEEN=JSON.parse(localStorage.getItem('lelclean')||'{}');const nt=localStorage.getItem('lelnote');if(nt){localStorage.removeItem('lelnote');setTimeout(()=>toast(nt),1200)}}catch(e){}
 const SH={bans:{},kicks:{},cleans:{}};
@@ -1054,7 +1055,7 @@ function guard(){if(SW||!CUR||isAdm())return;const ln=CUR.toLowerCase();if(isBan
 (async()=>{try{if(!window.claude||!claude.use)return;DBH=await claude.use('db');if(!DBH)return;['bans','kicks','cleans'].forEach(k=>{try{DBH.doc('admin/'+k).onSnapshot(sn=>{SH[k]=sn.exists?(sn.data()||{}):{};guard();if(window.admAccRefresh)admAccRefresh()},()=>{})}catch(e){}})}catch(e){}})();
 async function admShared(doc,name,val){if(!DBH)return false;const ln=name.toLowerCase();try{const r=DBH.doc('admin/'+doc),sn=await r.get(),cur=sn.exists?Object.assign({},sn.data()):{};if(val===null)delete cur[ln];else cur[ln]=val;await r.set(cur);return true}catch(e){return false}}
 async function admAct(kind,name,say){name=(name||'').trim();const ln=name.toLowerCase();if(!ln){say('escribe el nombre de la cuenta');return}
- if(ln=='marietyles'&&(kind=='ban'||kind=='clean')){say('no puedes hacer eso a la cuenta admin');return}
+ if(ln=='mariequetes'&&(kind=='ban'||kind=='clean')){say('no puedes hacer eso a la cuenta admin');return}
  const nube=ok=>DBH?(ok?' · enviado a la nube':' · la nube falló'):' · solo en este dispositivo',t=Date.now();
  if(kind=='ban'){BANL[ln]=t;saveBan();const ok=await admShared('bans',ln,{t});if(CUR.toLowerCase()==ln&&!isAdm())forceOut('tu cuenta está baneada');say('«'+name+'» baneada'+nube(ok))}
  else if(kind=='unban'){delete BANL[ln];saveBan();delete SH.bans[ln];const ok=await admShared('bans',ln,null);say('ban quitado a «'+name+'»'+nube(ok))}
