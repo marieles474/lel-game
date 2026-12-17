@@ -1,5 +1,5 @@
 // lel game: siempre intenta la versión más nueva; si no hay internet usa la última guardada
-const C='lel-v14k';
+const C='lel-v14l';
 self.addEventListener('install',e=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
