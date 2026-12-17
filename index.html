@@ -348,6 +348,39 @@ input[type=range]{height:28px;cursor:pointer;touch-action:pan-x}
 #bNotes{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px));z-index:5;min-width:0;padding:12px 18px;font-size:1.15rem;line-height:1.1;background:#a855f7;color:#fff;box-shadow:0 5px 0 var(--ink);text-align:center}
 #notes{justify-content:flex-start;padding-top:24px}
 #settings{padding-top:130px}
+.pnCard{overflow:hidden}
+.pnHero{margin:6px -16px 10px;padding:14px 12px 16px;text-align:center;position:relative}
+.pnImgs{display:flex;justify-content:center;gap:8px;margin-bottom:8px}
+.pnImg{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.4rem;transform:rotate(var(--r,0deg));animation:pnBob 2.2s ease-in-out infinite;filter:drop-shadow(0 4px 0 rgba(0,0,0,.25))}
+.pnEmo{background:rgba(255,255,255,.85);border:3px solid #2b2400}
+.pnV + .pnHero .pnImg:first-child{width:76px;height:76px}
+@keyframes pnBob{0%,100%{translate:0 0}50%{translate:0 -7px}}
+.pnHead{font-size:clamp(1.5rem,7vw,2.2rem);font-weight:900;line-height:1.05;letter-spacing:.5px}
+.pnSub{font-size:1.05rem;font-weight:700;margin-top:4px;opacity:.9}
+.pnBig{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.pnTile:last-child:nth-child(odd){grid-column:1/-1}
+.pnTile{border:3px solid #2b2400;border-radius:14px;padding:8px 10px;background:#fff;box-shadow:0 3px 0 #2b2400;display:flex;flex-direction:column;gap:2px}
+.pnTE{font-size:1.9rem;line-height:1}
+.pnTT{font-size:1.05rem;font-weight:800;line-height:1.2}
+.pnMore{font-weight:800;opacity:.6;margin:2px 0 4px}
+/* temas */
+.pnGod{background:linear-gradient(#fffdf3,#fff1bf)!important;border-color:#c99700!important;box-shadow:0 4px 0 #c99700,0 0 24px #ffe27a!important}
+.pnGod .pnHero{background:radial-gradient(circle at 50% 30%,#fff 0,#fff6cf 45%,#ffd95a 100%)}
+.pnGod .pnHT{background:linear-gradient(90deg,#8a5800,#d9a000,#8a5800);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 18px rgba(255,210,60,.55)}
+.pnGod .pnSub{color:#7a5a00}
+.pnGod .pnTile{background:#fffaf0;border-color:#c99700;box-shadow:0 3px 0 #c99700}
+.pnComp{background:#fff1f1!important;border-color:#7a0000!important;box-shadow:0 4px 0 #7a0000!important}
+.pnComp .pnHero{background:linear-gradient(135deg,#ff3b3b,#8a0000);color:#fff}
+.pnComp .pnHead{text-shadow:0 3px 0 #4a0000}
+.pnComp .pnTile{border-color:#7a0000;box-shadow:0 3px 0 #7a0000}
+.pnCool{background:#eef8ff!important;border-color:#1e3a8a!important;box-shadow:0 4px 0 #1e3a8a!important}
+.pnCool .pnHero{background:linear-gradient(135deg,#7dd3fc,#2563eb);color:#fff}
+.pnCool .pnHead{text-shadow:0 3px 0 #1e3a8a}
+.pnCool .pnTile{border-color:#1e3a8a;box-shadow:0 3px 0 #1e3a8a}
+.pnOrig .pnHero{background:repeating-conic-gradient(from 0deg at 50% 120%,#ffd000 0 10deg,#ffe45c 10deg 20deg)}
+.pnOrig .pnHead{color:#2b2400;text-shadow:0 3px 0 #fff}
+@media (prefers-reduced-motion:reduce){.pnImg{animation:none}}
+
 #notesBody{width:min(92vw,520px);display:flex;flex-direction:column;gap:12px}
 .pnCard{background:var(--card,#fff8d6);border:3px solid #2b2400;border-radius:18px;padding:12px 16px;box-shadow:0 4px 0 #2b2400;color:#2b2400;text-align:left}
 .pnV{font-size:1.5rem;font-weight:800;margin-bottom:4px}
@@ -1522,9 +1555,34 @@ const PN=[
  {v:'v1.0',es:['🎉 ¡el comienzo de lel game!','😄 menú con caras cayendo, música y créditos','🎮 26 minijuegos, entre ellos 5 en 3D y ajedrez','❤️ vidas, niveles, monedas y revivir','🎭 skins para elegir, incluida verity','🎵 discos de música: tranquilas, funks y especial navidad','🏆 más de 50 logros','🛒 tienda de skins con habilidades y "tu skin!" con tu propia imagen','👤 cuentas y código de progreso','👑 panel de admin','👀 un secreto escondido en las skins…'],
   en:['🎉 the beginning of lel game!','😄 menu with falling faces, music and credits','🎮 26 minigames, including 5 in 3D and chess','❤️ lives, levels, coins and reviving','🎭 skins to choose from, including verity','🎵 music discs: calm, funks and christmas special','🏆 more than 50 achievements','🛒 skin shop with abilities and "your skin!" with your own image','👤 accounts and progress code','👑 admin panel','👀 a secret hidden in the skins…'],
   ca:['🎉 el començament de lel game!','😄 menú amb cares caient, música i crèdits','🎮 26 minijocs, entre ells 5 en 3D i escacs','❤️ vides, nivells, monedes i reviure','🎭 skins per triar, inclosa verity','🎵 discos de música: tranquil·les, funks i especial nadal','🏆 més de 50 assoliments','🛒 botiga de skins amb habilitats i "la teva skin!" amb la teva pròpia imatge','👤 comptes i codi de progrés','👑 panell d\'admin','👀 un secret amagat a les skins…']}];
+const PNX={
+ 'v1.3':{th:'pnGod',img:['rango dios','fénix','abeja','imán'],big:[5,0,6,3],
+  h:{es:'😇 ¡LLEGA EL RANGO DIOS!',en:'😇 THE GOD RANK IS HERE!',ca:'😇 ARRIBA EL RANG DÉU!'},
+  s:{es:'y cada skin tematiza todo el juego',en:'and every skin themes the whole game',ca:'i cada skin tematitza tot el joc'}},
+ 'v1.2':{th:'pnComp',img:['rango bronce','rango oro','rango surrealista','rango imposible'],big:[0,1,2],
+  h:{es:'⚔️ MODO COMPETITIVO',en:'⚔️ COMPETITIVE MODE',ca:'⚔️ MODE COMPETITIU'},
+  s:{es:'1 contra 1 online y rangos de bronce a imposible',en:'1v1 online and ranks from bronze to impossible',ca:'1 contra 1 online i rangs de bronze a impossible'}},
+ 'v1.1':{th:'pnCool',img:['📱','🔨','🎈','🪙'],big:[0,2,3],
+  h:{es:'📱 SE ADAPTA A TI',en:'📱 IT ADAPTS TO YOU',ca:"📱 S'ADAPTA A TU"},
+  s:{es:'5 minijuegos nuevos y más monedas',en:'5 new minigames and more coins',ca:'5 minijocs nous i més monedes'}},
+ 'v1.0':{th:'pnOrig',img:['original','gafas','gato','rey','pizza'],big:[2,4,7],
+  h:{es:'🎉 ¡NACE LEL GAME!',en:'🎉 LEL GAME IS BORN!',ca:'🎉 NEIX LEL GAME!'},
+  s:{es:'26 minijuegos, skins, logros y música',en:'26 minigames, skins, achievements and music',ca:'26 minijocs, skins, assoliments i música'}}};
 function notesRender(){const L=cfg.lang||'es',B=$('#notesBody');B.innerHTML='';
- PN.forEach((n,i)=>{const c=document.createElement('div');c.className='pnCard';const h=document.createElement('div');h.className='pnV';h.textContent=n.v+(i==0?({es:' · actual',en:' · current',ca:' · actual'})[L]:'');c.append(h);
-  const u=document.createElement('ul');(n[L]||n.es).forEach(t=>{const li=document.createElement('li');li.textContent=t;u.append(li)});c.append(u);B.append(c)})}
+ const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+ PN.forEach((n,i)=>{const X=PNX[n.v]||{},c=mk('div','pnCard '+(X.th||''));
+  c.append(mk('div','pnV',n.v+(i==0?({es:' · actual',en:' · current',ca:' · actual'})[L]:'')));
+  const it=n[L]||n.es;
+  if(X.h){const hr=mk('div','pnHero');
+   const im=mk('div','pnImgs');(X.img||[]).forEach((k,j)=>{const sk=skins.find(z=>z.n==k);let e;
+    if(sk){e=mk('img','pnImg');e.src=sk.s;e.alt=''}else{e=mk('div','pnImg pnEmo',k)}
+    e.style.animationDelay=(j*.25)+'s';e.style.setProperty('--r',((j%2?1:-1)*(6+j*2))+'deg');im.append(e)});
+   const hd=mk('div','pnHead'),hm=(X.h[L]||X.h.es).match(/^(\S+)\s+(.*)$/);hd.append(mk('span','pnHE',hm[1]+' '),mk('span','pnHT',hm[2]));hr.append(im,hd,mk('div','pnSub',X.s[L]||X.s.es));c.append(hr);
+   const bg=mk('div','pnBig');(X.big||[]).forEach(k=>{const t=it[k];if(!t)return;const m=t.match(/^(\S+)\s+(.*)$/);
+    const d=mk('div','pnTile');d.append(mk('div','pnTE',m?m[1]:'⭐'),mk('div','pnTT',m?m[2]:t));bg.append(d)});c.append(bg)}
+  const u=mk('ul');it.forEach((t,k)=>{if(X.big&&X.big.includes(k))return;u.append(mk('li','',t))});
+  if(u.children.length){if(X.h)c.append(mk('div','pnMore',({es:'y además…',en:'and also…',ca:'i a més…'})[L]));c.append(u)}
+  B.append(c)})}
 $('#bNotes').onclick=()=>{notesRender();show('notes')};
 $('#bNotesBack').onclick=()=>show('settings');
 // ===== IDIOMA: español (predeterminado), inglés y catalán =====
