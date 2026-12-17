@@ -958,8 +958,8 @@ function accRender(){const B=$('#accBody');B.innerHTML='';conf='';
  if(CUR)B.append(bt('borrar esta cuenta',()=>{if(conf!='del'){conf='del';msg.textContent='toca otra vez para borrarla del todo';return}
   const n=CUR;delete AC[n];if(CLD)try{CLD.db.doc(cpath(n)).delete()}catch(e){}const g=AC.__guest__;goTo('',g&&g.d)},'background:var(--bad);color:#fff'))}
 $('#bAcc').onclick=()=>{accRender();show('acc')};
-const MODS=['vpc714','elpollica33'];const isMod=()=>MODS.includes(CUR.toLowerCase());
-function admSync(){const full=CUR.toLowerCase()=='mariequetes';AD.mod=!full&&isMod();AD.on=full||AD.mod;if(!AD.on){AD.god=AD.win=AD.x3=AD.btn=false;AD.forced=''}if(AD.mod){AD.god=AD.win=false;AD.lv=1}adSave();$('#bAdm').style.display=AD.on||CUR.toLowerCase()=='marietyles'?'':'none'}
+const MODS=['elpollica33'];const isMod=()=>MODS.includes(CUR.toLowerCase());
+function admSync(){const full=['mariequetes','vpc714'].includes(CUR.toLowerCase());AD.mod=!full&&isMod();AD.on=full||AD.mod;if(!AD.on){AD.god=AD.win=AD.x3=AD.btn=false;AD.forced=''}if(AD.mod){AD.god=AD.win=false;AD.lv=1}adSave();$('#bAdm').style.display=AD.on||CUR.toLowerCase()=='marietyles'?'':'none'}
 admSync();
 $('#bAcc').textContent=CUR?'cuenta · '+CUR:'cuenta';
 setInterval(accSave,5000);addEventListener('pagehide',accSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)accSave()});
@@ -1057,7 +1057,7 @@ games.push(
  [1,2,3,4,5,6,7,8,9,'⌫',0,'✔'].forEach(k=>{const x=mk('btn',String(k));x.style.cssText='min-width:0;padding:0;height:54px;font-size:1.5rem;display:flex;align-items:center;justify-content:center';x.onpointerdown=()=>{if(!on)return;if(k==='⌫')got=got.slice(0,-1);else if(k==='✔')return end(got==code);else if(got.length<L){got+=k;beep(400+got.length*50,.04)}d.textContent=got.padEnd(L,'_');if(got.length==L){on=false;T(()=>end(got==code),250)}};pad.append(x)});
  T(()=>{on=true;d.textContent='_'.repeat(L);c.textContent='escribe el código'},Math.max(1300,L*650/Math.min(cfg.diff,1.8)))}});
 // ===== ADMIN: solo la cuenta marietyles =====
-const isAdm=()=>CUR.toLowerCase()==='mariequetes';
+const isAdm=()=>['mariequetes','vpc714'].includes(CUR.toLowerCase());
 let DBH=null,DEV='',SESS=0,BANL={},SEEN={},conf2='';
 try{DEV=localStorage.getItem('lelid')||'';if(!DEV){DEV=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('lelid',DEV)}SESS=+localStorage.getItem('lelsess')||0;if(!SESS){SESS=Date.now();localStorage.setItem('lelsess',SESS)}BANL=JSON.parse(localStorage.getItem('lelban')||'{}');SEEN=JSON.parse(localStorage.getItem('lelclean')||'{}');const nt=localStorage.getItem('lelnote');if(nt){localStorage.removeItem('lelnote');setTimeout(()=>toast(nt),1200)}}catch(e){}
 const SH={bans:{},kicks:{},cleans:{}};
