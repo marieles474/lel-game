@@ -1427,7 +1427,10 @@ function admCmds(B,inp){
  ab.onclick=()=>{all=!all;ab.textContent=all?'destino: 🌍 TODOS los conectados ahora':'destino: la cuenta de arriba';ab.style.background=all?'#ffb02e':''};B.append(ab);
  const who=()=>{if(all)return '*';const n=(nm&&nm.value||'').trim().toLowerCase();if(!n){st.textContent='escribe o toca el nombre de una cuenta arriba (o elige TODOS)';return null}return n};
  const go=async(k,v,label)=>{const to=who();if(to==null)return;if(to=='*'&&!confirm('¿enviar «'+label+'» a todos los que están jugando AHORA?'))return;st.textContent='enviando…';const ok=await sendCmd(to,k,v);st.textContent=ok?'✔ '+label+' → '+(to=='*'?'todos':to):'✖ la nube no aceptó la orden (¿has entrado como admin?)'};
- const num=inp('');num.type='text';num.inputMode='decimal';num.placeholder='cantidad (ej. 50, 2.5 o -20 para quitar)';B.append(num);
+ const num=inp('');num.type='text';num.inputMode='decimal';num.placeholder='cantidad (ej. 50 o 2,5)';
+ {const w=mk('row','');w.style.cssText='width:100%;display:flex;gap:6px;align-items:center';num.style.flex='1';num.style.minWidth='0';const sg=mk('btn','− negativo');sg.style.cssText='min-width:0;padding:6px 14px;font-size:1rem;box-shadow:0 3px 0 var(--ink);white-space:nowrap';
+  const paint=()=>{const neg=String(num.value).trim().startsWith('-');sg.textContent=neg?'＋ positivo':'− negativo';sg.style.background=neg?'#ff8a8a':''};
+  sg.onclick=()=>{let v=String(num.value).trim();v=v.startsWith('-')?v.slice(1):'-'+v;num.value=v;paint();num.focus()};num.addEventListener('input',paint);w.append(num,sg);B.append(w)}
  const row2=mk('row','');row2.style.cssText='width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px';
  const bt=(t,f)=>{const x=mk('btn',t);x.style.cssText=sb;x.onclick=f;return x};
  const nv=(dec)=>{const r=+String(num.value).replace(',','.');if(num.value===''||isNaN(r)){st.textContent='pon un número';return null}return dec?Math.round(r*100)/100:Math.round(r)};
