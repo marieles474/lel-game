@@ -1397,14 +1397,14 @@ rankRewards();
 let CMDX={};try{CMDX=JSON.parse(localStorage.getItem('lelcmdx')||'{}')}catch(e){}
 if(!AK.includes('lelcmdx'))AK.push('lelcmdx');
 const cmdSave=()=>{try{localStorage.setItem('lelcmdx',JSON.stringify(CMDX))}catch(e){}};
-let CMDS={};
+let CMDS={},CMD1=true;
 const SKN=k=>!!(k.shop||k.lock)&&!k.arg&&!k.custom;
 function adminPopup(txt){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:20px';
  const c=document.createElement('div');c.style.cssText='background:#fff8d6;color:#2b2400;border:4px solid #2b2400;border-radius:20px;padding:20px 22px;max-width:420px;width:100%;text-align:center;box-shadow:0 8px 0 #2b2400;font-weight:600';
  const h=document.createElement('div');h.style.cssText='font-size:1.4rem;font-weight:800;margin-bottom:10px';h.textContent='📢 mensaje del admin';const p=document.createElement('div');p.style.cssText='font-size:1.1rem;white-space:pre-wrap;word-break:break-word;margin-bottom:14px';p.textContent=txt;
  const b=document.createElement('button');b.className='btn';b.textContent='vale';b.style.cssText='min-width:0;width:100%;justify-content:center;text-align:center';b.onclick=()=>o.remove();c.append(h,p,b);o.append(c);document.body.append(o);beep(660,.15)}
 function applyCmds(){const ln=(CUR||'').toLowerCase(),now=Date.now();let ch=false;
- Object.entries(CMDS||{}).sort((a,b)=>(a[1].t||0)-(b[1].t||0)).forEach(([id,c])=>{if(!c||CMDX[id])return;const all=c.to=='*';if(all?(now-(c.t||0)>7*864e5):(!ln||c.to!=ln))return;
+ Object.entries(CMDS||{}).sort((a,b)=>(a[1].t||0)-(b[1].t||0)).forEach(([id,c])=>{if(!c||CMDX[id])return;const all=c.to=='*';if(all&&CMD1){CMDX[id]=1;ch=true;return}if(all?(now-(c.t||0)>7*864e5):(!ln||c.to!=ln))return;
   CMDX[id]=1;ch=true;const v=c.v;
   try{if(c.k=='coins+'){coins=Math.max(0,coins+(+v||0));svc();toast((+v>=0?'🎁 el admin te ha dado ':'💸 el admin te ha quitado ')+Math.abs(+v)+' 🪙')}
   else if(c.k=='coins='){coins=Math.max(0,+v||0);svc();toast('🪙 el admin ha puesto tus monedas en '+coins)}
@@ -1415,18 +1415,18 @@ function applyCmds(){const ln=(CUR||'').toLowerCase(),now=Date.now();let ch=fals
   }catch(e){}});
  if(ch){cmdSave();try{$('#wal').innerHTML='🪙 <b>'+coins+'</b>';hud()}catch(e){}}}
 // escuchar las órdenes cuando la nube esté lista
-{const iv=setInterval(()=>{if(!DBH)return;clearInterval(iv);try{DBH.doc('admin/cmds').onSnapshot(sn=>{CMDS=sn.exists?(sn.data()||{}):{};applyCmds();if(window.cmdList)cmdList()},()=>{})}catch(e){}},700);setTimeout(()=>clearInterval(iv),60000)}
+{const iv=setInterval(()=>{if(!DBH)return;clearInterval(iv);try{DBH.doc('admin/cmds').onSnapshot(sn=>{CMDS=sn.exists?(sn.data()||{}):{};applyCmds();CMD1=false;if(window.cmdList)cmdList()},()=>{})}catch(e){}},700);setTimeout(()=>clearInterval(iv),60000)}
 async function sendCmd(to,k,v){if(!DBH)return false;try{const r=DBH.doc('admin/cmds'),sn=await r.get(),cur=sn.exists?Object.assign({},sn.data()):{},now=Date.now();
   Object.keys(cur).forEach(id=>{if(now-(cur[id].t||0)>30*864e5)delete cur[id]});
   const id='c'+now.toString(36)+Math.random().toString(36).slice(2,6);cur[id]={to,k,v,t:now};await r.set(cur);CMDS=cur;if(to=='*'||to==(CUR||'').toLowerCase())applyCmds();return true}catch(e){return false}}
 function admCmds(B,inp){
- B.append(mk('row','<b>comandos</b>'));const nt=mk('row',DBH?'las órdenes llegan al momento si la persona está jugando, o la próxima vez que entre en su cuenta':'⚠ sin nube: los comandos no se pueden enviar');nt.style.cssText='font-size:.85rem;opacity:.8;text-align:center';B.append(nt);
+ B.append(mk('row','<b>comandos</b>'));const nt=mk('row',DBH?'a una cuenta: le llega al momento o la próxima vez que entre · a TODOS: solo a los que tienen el juego abierto en ese momento':'⚠ sin nube: los comandos no se pueden enviar');nt.style.cssText='font-size:.85rem;opacity:.8;text-align:center';B.append(nt);
  const nm=B.querySelector('input[placeholder="nombre de la cuenta"]');
  const st=mk('row','');st.style.cssText='font-size:.95rem;text-align:center;min-height:1.2em';
  let all=false;const ab=mk('btn','destino: la cuenta de arriba');const sb='min-width:0;padding:6px 14px;font-size:1rem;box-shadow:0 3px 0 var(--ink);width:100%;';ab.style.cssText=sb;
- ab.onclick=()=>{all=!all;ab.textContent=all?'destino: 🌍 TODOS los jugadores':'destino: la cuenta de arriba';ab.style.background=all?'#ffb02e':''};B.append(ab);
+ ab.onclick=()=>{all=!all;ab.textContent=all?'destino: 🌍 TODOS los conectados ahora':'destino: la cuenta de arriba';ab.style.background=all?'#ffb02e':''};B.append(ab);
  const who=()=>{if(all)return '*';const n=(nm&&nm.value||'').trim().toLowerCase();if(!n){st.textContent='escribe o toca el nombre de una cuenta arriba (o elige TODOS)';return null}return n};
- const go=async(k,v,label)=>{const to=who();if(to==null)return;if(to=='*'&&!confirm('¿enviar «'+label+'» a TODOS los jugadores?'))return;st.textContent='enviando…';const ok=await sendCmd(to,k,v);st.textContent=ok?'✔ '+label+' → '+(to=='*'?'todos':to):'✖ la nube no aceptó la orden (¿has entrado como admin?)'};
+ const go=async(k,v,label)=>{const to=who();if(to==null)return;if(to=='*'&&!confirm('¿enviar «'+label+'» a todos los que están jugando AHORA?'))return;st.textContent='enviando…';const ok=await sendCmd(to,k,v);st.textContent=ok?'✔ '+label+' → '+(to=='*'?'todos':to):'✖ la nube no aceptó la orden (¿has entrado como admin?)'};
  const num=inp('');num.type='number';num.placeholder='cantidad (ej. 50, o -20 para quitar)';B.append(num);
  const row2=mk('row','');row2.style.cssText='width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px';
  const bt=(t,f)=>{const x=mk('btn',t);x.style.cssText=sb;x.onclick=f;return x};
