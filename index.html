@@ -1206,7 +1206,7 @@ function eyeify(root){if(!root)return;root.querySelectorAll('input[type=password
 {const _d=admRender;admRender=function(...x){const r=_d.apply(this,x);eyeify($('#admBody'));return r}}
 // ===== MODO COMPETITIVO =====
 const COMP={on:false};
-const CPOOL=['pilla caras','machaca','¿cuál es mayor?','suma rápida','colores','ordena','par o impar','cuenta caras','el raro','topos','globos','flechas','palabra','laberinto','en la zona','¿iguales?','¿qué lado?','carrera','pinta','busca la cara','puzzle'].filter(n=>games.some(g=>g.name==n));
+const CPOOL=['pilla caras','machaca','¿cuál es mayor?','suma rápida','colores','ordena','par o impar','cuenta caras','el raro','topos','globos','flechas','palabra','laberinto','en la zona','¿iguales?','¿qué lado?','carrera','pinta','busca la cara'].filter(n=>games.some(g=>g.name==n));
 const CN=5;
 const RKT=[['bronce','🥉','#d98c45'],['platino','💠','#7fd3e6'],['oro','🥇','#ffcc33'],['magma','🌋','#ff5a1f'],['surrealista','🌀','#b880ff'],['imposible','💀','#ffffff']];
 const RK=[];RKT.forEach(t=>['I','II','III'].forEach(d=>RK.push([t[0]+' '+d,t[1],t[2]])));const RKMAX=RK.length-1;
