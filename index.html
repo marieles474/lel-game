@@ -982,9 +982,9 @@ skins.push({n:'don hueso',shop:{p:150},ab:'dodge',d:'esquivar: 20% de probabilid
 // ===== v1.4: skin exclusiva de la cuenta mariequetes =====
 {const face=ORIG;
  const boom=(x,y,r)=>{let d='';for(let i=0;i<16;i++){const a=i*Math.PI/8,rr=i%2?r*.55:r;d+=(i?'L':'M')+(x+Math.cos(a)*rr).toFixed(1)+' '+(y+Math.sin(a)*rr).toFixed(1)}return d+'Z'};
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 100 100"><defs><clipPath id="c"><circle cx="50" cy="50" r="46"/></clipPath><radialGradient id="g" cx=".5" cy=".5"><stop offset="0" stop-color="#fff6b0"/><stop offset=".5" stop-color="#ffd23a"/><stop offset="1" stop-color="#ff7a00"/></radialGradient></defs>`
-  +`<circle cx="50" cy="50" r="46" fill="#ffd400"/>`
-  +`<g clip-path="url(#c)"><image href="${face}" xlink:href="${face}" x="10" y="16" width="80" height="80"/>`
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 100 100"><defs><clipPath id="c"><circle cx="50" cy="50" r="46"/></clipPath><clipPath id="f"><circle cx="50" cy="56" r="35.6"/></clipPath><radialGradient id="g" cx=".5" cy=".5"><stop offset="0" stop-color="#fff6b0"/><stop offset=".5" stop-color="#ffd23a"/><stop offset="1" stop-color="#ff7a00"/></radialGradient></defs>`
+  +`<circle cx="50" cy="50" r="46" fill="#fcdb60"/>`
+  +`<g clip-path="url(#c)"><image href="${face}" xlink:href="${face}" x="10" y="16" width="80" height="80" clip-path="url(#f)"/>`
   +`<path d="M0 86Q50 74 100 86V100H0Z" fill="#e31b1b" stroke="#111" stroke-width="2.5"/><path d="${boom(50,95,11)}" fill="url(#g)" stroke="#a30000" stroke-width="1.5"/><rect x="44" y="90" width="5" height="5" fill="#c41414" transform="rotate(20 46 92)"/><rect x="53" y="88" width="4" height="4" fill="#c41414" transform="rotate(-15 55 90)"/></g>`
   +`<path d="M14 36Q14 6 50 6Q86 6 86 36Z" fill="#141414" stroke="#000" stroke-width="2.5"/><path d="M12 34Q50 26 88 34L94 40Q50 30 8 40Z" fill="#e31b1b" stroke="#000" stroke-width="2.5" stroke-linejoin="round"/>`
   +`<rect x="38" y="12" width="24" height="17" rx="3" fill="#e31b1b" stroke="#fff" stroke-width="1.5" transform="rotate(-8 50 20)"/><path d="M42 26V15L50 22L58 15V26" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round" transform="rotate(-8 50 20)"/>`
