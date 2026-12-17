@@ -1406,8 +1406,8 @@ function adminPopup(txt){const o=document.createElement('div');o.style.cssText='
 function applyCmds(){const ln=(CUR||'').toLowerCase(),now=Date.now();let ch=false;
  Object.entries(CMDS||{}).sort((a,b)=>(a[1].t||0)-(b[1].t||0)).forEach(([id,c])=>{if(!c||CMDX[id])return;const all=c.to=='*';if(all&&CMD1){CMDX[id]=1;ch=true;return}if(all?(now-(c.t||0)>7*864e5):(!ln||c.to!=ln))return;
   CMDX[id]=1;ch=true;const v=c.v;
-  try{if(c.k=='coins+'){coins=Math.max(0,coins+(+v||0));svc();toast((+v>=0?'🎁 el admin te ha dado ':'💸 el admin te ha quitado ')+Math.abs(+v)+' 🪙')}
-  else if(c.k=='coins='){coins=Math.max(0,+v||0);svc();toast('🪙 el admin ha puesto tus monedas en '+coins)}
+  try{if(c.k=='coins+'){coins=Math.max(0,Math.round((coins+(+v||0))*100)/100);svc();toast((+v>=0?'🎁 el admin te ha dado ':'💸 el admin te ha quitado ')+Math.abs(+v)+' 🪙')}
+  else if(c.k=='coins='){coins=Math.max(0,Math.round((+v||0)*100)/100);svc();toast('🪙 el admin ha puesto tus monedas en '+coins)}
   else if(c.k=='skin'){const L=v=='*'?skins.filter(SKN):skins.filter(k=>k.n==v);L.forEach(k=>{if(k.shop)OWN.add(k.n);if(k.lock)UNL.add(k.n)});ownSave();achSave();refreshLocks();toast('🎨 el admin te ha dado '+(v=='*'?'todas las skins':'la skin «'+v+'»'))}
   else if(c.k=='rp'){S.rp=Math.max(0,+v||0);S.rankMax=Math.max(S.rankMax||0,rkI(S.rp));achSave();rankRewards();toast('🏆 el admin ha puesto tu rango en '+rkTxt(S.rp))}
   else if(c.k=='msg'){adminPopup(String(v||''))}
@@ -1427,11 +1427,11 @@ function admCmds(B,inp){
  ab.onclick=()=>{all=!all;ab.textContent=all?'destino: 🌍 TODOS los conectados ahora':'destino: la cuenta de arriba';ab.style.background=all?'#ffb02e':''};B.append(ab);
  const who=()=>{if(all)return '*';const n=(nm&&nm.value||'').trim().toLowerCase();if(!n){st.textContent='escribe o toca el nombre de una cuenta arriba (o elige TODOS)';return null}return n};
  const go=async(k,v,label)=>{const to=who();if(to==null)return;if(to=='*'&&!confirm('¿enviar «'+label+'» a todos los que están jugando AHORA?'))return;st.textContent='enviando…';const ok=await sendCmd(to,k,v);st.textContent=ok?'✔ '+label+' → '+(to=='*'?'todos':to):'✖ la nube no aceptó la orden (¿has entrado como admin?)'};
- const num=inp('');num.type='number';num.placeholder='cantidad (ej. 50, o -20 para quitar)';B.append(num);
+ const num=inp('');num.type='text';num.inputMode='decimal';num.placeholder='cantidad (ej. 50, 2.5 o -20 para quitar)';B.append(num);
  const row2=mk('row','');row2.style.cssText='width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px';
  const bt=(t,f)=>{const x=mk('btn',t);x.style.cssText=sb;x.onclick=f;return x};
- const nv=()=>{const v=Math.round(+num.value);if(!num.value||isNaN(v)){st.textContent='pon un número';return null}return v};
- row2.append(bt('🪙 dar monedas',()=>{const v=nv();if(v!=null)go('coins+',v,(v>=0?'+':'')+v+' 🪙')}),bt('🪙 poner monedas',()=>{const v=nv();if(v!=null&&v>=0)go('coins=',v,'monedas = '+v)}),
+ const nv=(dec)=>{const r=+String(num.value).replace(',','.');if(num.value===''||isNaN(r)){st.textContent='pon un número';return null}return dec?Math.round(r*100)/100:Math.round(r)};
+ row2.append(bt('🪙 dar monedas',()=>{const v=nv(1);if(v!=null)go('coins+',v,(v>=0?'+':'')+v+' 🪙')}),bt('🪙 poner monedas',()=>{const v=nv(1);if(v!=null&&v>=0)go('coins=',v,'monedas = '+v)}),
   bt('🏆 poner puntos de rango',()=>{const v=nv();if(v!=null&&v>=0)go('rp',v,'rango = '+rkTxt(v)+' ('+v+' pts)')}),bt('🏆 reiniciar rango',()=>go('rp',0,'rango reiniciado')));B.append(row2);
  const sel=document.createElement('select');sel.className='inp';sel.style.width='100%';sel.innerHTML='<option value="*">⭐ todas las skins</option>'+skins.filter(SKN).map(k=>'<option>'+k.n+'</option>').join('');B.append(sel);
  const row3=mk('row','');row3.style.cssText='width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px';row3.append(bt('🎨 dar skin',()=>go('skin',sel.value,sel.value=='*'?'todas las skins':'skin '+sel.value)),bt('🏆 completar logros',()=>go('ach',1,'todos los logros')));B.append(row3);
