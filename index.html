@@ -2098,7 +2098,7 @@ games.push(
  let bx=W/2,hx=W/2;
  const msg=t=>{const m=mk('bkMsg',t);b.append(m);T(()=>m.remove(),700)};
  b.onpointerdown=()=>{if(done||fly)return;fly={x:bx,t:Date.now()};beep(420,.05)};
- const tick=()=>{if(done||ended)return;const now=Date.now()-t0;hx=hs?Math.max(60,Math.min(W-60,hx0+(W/2-70)*Math.sin(now*hs+hph))):hx0;hp.style.left=(hx-50)+'px';hp.style.top=(hy-30)+'px';
+ const tick=()=>{if(done||ended||!c.isConnected)return;const now=Date.now()-t0;hx=hs?Math.max(60,Math.min(W-60,hx0+(W/2-70)*Math.sin(now*hs+hph))):hx0;hp.style.left=(hx-50)+'px';hp.style.top=(hy-30)+'px';
   if(!fly){bx=W/2+(W/2-44)*Math.sin(now*sp);bl.style.left=(bx-28)+'px';bl.style.top=by+'px';bl.style.transform=''}
   else{const k=Math.min(1,(Date.now()-fly.t)/430),y=by+(hy-by)*k;bl.style.left=(fly.x-28)+'px';bl.style.top=y+'px';bl.style.transform=`scale(${1-.35*k}) rotate(${k*360}deg)`;
    if(k>=1){if(Math.abs(fly.x-hx)<38){n++;c.textContent='🏀 '+n+' / 3';beep(700+n*90,.12);msg('¡canasta!');hp.classList.remove('hit');void hp.offsetWidth;hp.classList.add('hit');if(n>=3){done=true;return end(true)}}else{beep(200,.08);msg('¡fuera!')}fly=null}}
@@ -2117,7 +2117,7 @@ games.push(
   const sh=mk('fbShooter','🏃');b.append(sh);sh.style.top=(by+30)+'px';
   const mv=e=>{const r=b.getBoundingClientRect();kx=Math.max(gx+30,Math.min(gx+gw-30,e.clientX-r.left))};b.onpointerdown=mv;b.onpointermove=e=>{if(e.buttons||e.pointerType=='touch')mv(e)};
   let nextAt=Date.now()+1900;
-  const tick=()=>{if(done||ended)return;kp.style.left=(kx-50)+'px';kp.style.top=(gy+gh-78)+'px';
+  const tick=()=>{if(done||ended||!c.isConnected)return;kp.style.left=(kx-50)+'px';kp.style.top=(gy+gh-78)+'px';
    if(!fly){bx=W/2;putBall();sh.style.left=(W/2-70+Math.sin(Date.now()/180)*6)+'px';if(Date.now()>=nextAt){const tx=gx+26+Math.random()*(gw-52);sh.style.left=(W/2-46)+'px';beep(330,.05);shoot(tx)}}
    else{const k=Math.min(1,(Date.now()-fly.t)/fly.d),x=fly.x0+(fly.x-fly.x0)*k,y=by+(gm-by)*k;bl.style.left=(x-24)+'px';bl.style.top=y+'px';bl.style.transform=`scale(${1-.4*k}) rotate(${k*540}deg)`;
     if(k>=1){if(Math.abs(fly.x-kx)<48){saves++;beep(760+saves*80,.12);msg('¡parada!');kp.classList.remove('hit');void kp.offsetWidth;kp.classList.add('hit')}else{conc++;beep(180,.15);msg('¡gol!');gl.classList.remove('hit');void gl.offsetWidth;gl.classList.add('hit')}
@@ -2130,7 +2130,7 @@ games.push(
   b.onpointerup=e=>{if(!drag||done||fly){drag=null;return}const r=b.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,dx=x-drag.x,dy=y-drag.y;
    if(dy<-40){const tx=bx+dx*((by-gm)/-dy);shoot(tx);beep(380,.05)}else if(!drag.onBall&&y<gy+gh+40){shoot(x);beep(380,.05)}drag=null};
   const ks=.0022*cfg.diff*(1+.12*(lvl-1));
-  const tick=()=>{if(done||ended)return;const now=Date.now()-t0;kx=W/2+(gw/2-36)*Math.sin(now*ks)*(.75+.25*Math.sin(now*ks*2.3));kp.style.left=(kx-50)+'px';kp.style.top=(gy+gh-78)+'px';
+  const tick=()=>{if(done||ended||!c.isConnected)return;const now=Date.now()-t0;kx=W/2+(gw/2-36)*Math.sin(now*ks)*(.75+.25*Math.sin(now*ks*2.3));kp.style.left=(kx-50)+'px';kp.style.top=(gy+gh-78)+'px';
    if(fly){const k=Math.min(1,(Date.now()-fly.t)/fly.d),x=fly.x0+(fly.x-fly.x0)*k,y=by+(gm-by)*k;bl.style.left=(x-24)+'px';bl.style.top=y+'px';bl.style.transform=`scale(${1-.4*k}) rotate(${k*540}deg)`;
     if(k>=1){if(fly.x<gx+6||fly.x>gx+gw-6){beep(200,.08);msg('¡fuera!')}else if(Math.abs(fly.x-kx)<44){beep(180,.1);msg('¡parada!')}else{goals++;cnt();beep(720+goals*90,.12);msg('¡gol!');gl.classList.remove('hit');void gl.offsetWidth;gl.classList.add('hit');if(goals>=3){done=true;return end(true)}}
      fly=null;T(()=>{if(!fly)putBall()},10)}}
@@ -2316,7 +2316,7 @@ games.push(
  const spawn=()=>{const bomb=Math.random()<.22+.03*Math.min(5,lvl),e=mk('frIt',bomb?'💣':F[Math.floor(Math.random()*F.length)]);b.append(e);it.push({e,bomb,x:rnd(40,W-40),y:H+30,vx:rnd(-90,90),vy:-rnd(H*1.05,H*1.35)*Math.sqrt(cfg.diff),r:rnd(-200,200),a:0})};
  const hit=ev=>{if(done)return;const r=b.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;it.forEach(o=>{if(o.dead)return;if(Math.hypot(o.x-x,o.y-y)<42){o.dead=1;if(o.bomb){done=true;o.e.textContent='💥';beep(120,.3);msg(b,'¡bum!');T(()=>end(false),300)}else{n++;c.textContent='🔪 '+n+' / '+need;o.e.classList.add('cut');beep(700+n*30,.05);T(()=>o.e.remove(),250);if(n>=need){done=true;T(()=>end(true),150)}}}})};
  b.onpointerdown=e=>{down=true;hit(e)};b.onpointermove=e=>{if(down||e.buttons)hit(e)};b.onpointerup=()=>down=false;
- const tick=()=>{if(done||ended)return;const now=Date.now(),dt=Math.min(.05,(now-last)/1000);last=now;sp-=dt;if(sp<=0){spawn();if(Math.random()<.35)spawn();sp=Math.max(.35,.8/cfg.diff)}
+ const tick=()=>{if(done||ended||!c.isConnected)return;const now=Date.now(),dt=Math.min(.05,(now-last)/1000);last=now;sp-=dt;if(sp<=0){spawn();if(Math.random()<.35)spawn();sp=Math.max(.35,.8/cfg.diff)}
   it.forEach(o=>{if(o.dead&&!o.bomb)return;o.vy+=H*1.25*dt*cfg.diff;o.x+=o.vx*dt;o.y+=o.vy*dt;o.a+=o.r*dt;o.e.style.transform=`translate(${o.x-24}px,${o.y-24}px) rotate(${o.a}deg)`;if(o.y>H+60&&o.vy>0){o.e.remove();o.gone=1}});it=it.filter(o=>!o.gone);requestAnimationFrame(tick)};tick()}},
 {name:'dianas',desc:'explota 8 dianas antes de que desaparezcan',time:13000,timeoutWin:false,start(b,end){const W=b.clientWidth,H=b.clientHeight;let n=0,miss=0,done=false;const c=mk('cnt','🎯 0 / 8 · ❌ 0 / 3');b.append(c);
  const life=Math.max(700,1500/cfg.diff-60*(lvl-1));const pc=()=>c.textContent='🎯 '+n+' / 8 · ❌ '+miss+' / 3';
@@ -2329,7 +2329,7 @@ games.push(
  b.onpointerdown=()=>{if(done)return;if(st=='g'){n++;c.textContent='🟢 '+n+' / 4';beep(820+n*60,.08);msg(b,'¡bien!');set('r');if(n>=4){done=true;end(true)}}else{done=true;msg(b,st=='y'?'¡era amarillo!':'¡era rojo!');beep(160,.25);T(()=>end(false),350)}}}},
 {name:'para el reloj',desc:'para el reloj justo en el tiempo que te digan',time:9000,timeoutWin:false,start(b,end){const tg=(Math.round(rnd(20,40))/10),tol=Math.max(.07,.18-.02*(lvl-1))/Math.sqrt(cfg.diff),t0=Date.now();let done=false;
  const box=mk('rlBox',`<small>${t3('para en','stop at','para a')}</small><b>${tg.toFixed(1)} s</b><div class="rlN">0.00</div><small class="rlH"></small>`);b.append(box);const N=box.querySelector('.rlN'),hide=lvl>=3?1200:1e9;
- const tick=()=>{if(done||ended)return;const t=(Date.now()-t0)/1000;N.textContent=(Date.now()-t0>hide)?'?.??':t.toFixed(2);requestAnimationFrame(tick)};tick();
+ const tick=()=>{if(done||ended||!N.isConnected)return;const t=(Date.now()-t0)/1000;N.textContent=(Date.now()-t0>hide)?'?.??':t.toFixed(2);requestAnimationFrame(tick)};tick();
  b.onpointerdown=()=>{if(done)return;done=true;const t=(Date.now()-t0)/1000,d=Math.abs(t-tg);N.textContent=t.toFixed(2);box.querySelector('.rlH').textContent=(t>tg?'+':'−')+d.toFixed(2)+' s';
   if(d<=tol){msg(b,d<.03?'¡clavado!':'¡muy cerca!');beep(900,.15);T(()=>end(true),450)}else{msg(b,t<tg?'¡muy pronto!':'¡muy tarde!');beep(180,.2);T(()=>end(false),450)}}}});
 HOW['pesca']='espera a que el corcho se hunda y toca rápido. si tocas antes, espantas al pez';
