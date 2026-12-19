@@ -2156,7 +2156,7 @@ paintCfg();applyTheme(cfg.skin);
 // ===== v1.4: botón ✕ en la esquina en vez de "volver" abajo =====
 const XB=document.createElement('button');XB.id='xBack';XB.setAttribute('aria-label','volver');XB.textContent='✕';document.body.append(XB);
 const XNO=['menu','game','over','revive'];
-const curScr=()=>[...document.querySelectorAll('.screen')].find(e=>!e.classList.contains('hidden')&&getComputedStyle(e).display!='none');
+let XCUR='menu';const curScr=()=>document.getElementById(XCUR)||[...document.querySelectorAll('.screen')].find(e=>!e.classList.contains('hidden')&&getComputedStyle(e).display!='none');
 const isBack=b=>b.id!='xBack'&&b.id!='bSkDetBack'&&(b.hasAttribute('data-back')||/^(admBack|cuBack|bSkIdxBack|bNotesBack)$/.test(b.id)||/^(volver|back|tornar)\b/i.test((b.textContent||'').trim()));
 function backBtns(sc){return sc?[...sc.querySelectorAll('button')].filter(isBack):[]}
 function markBacks(){document.querySelectorAll('.screen button').forEach(b=>{if(isBack(b))b.classList.add('hidBack')});
@@ -2164,7 +2164,7 @@ function markBacks(){document.querySelectorAll('.screen button').forEach(b=>{if(
 XB.onclick=()=>{const sc=curScr();if(!sc)return;beep(440,.05);
  if(sc.id=='skdet'){$('#bSkDetBack').click();return}
  const b=backBtns(sc)[0];if(b)b.click();else show('menu')};
-{const _s=show;show=function(id){_s(id);markBacks();setTimeout(markBacks,120);setTimeout(markBacks,600)}}
+{const _s=show;show=function(id){XCUR=id;_s(id);markBacks();setTimeout(markBacks,120);setTimeout(markBacks,600)}}
 document.addEventListener('click',()=>{clearTimeout(XB._t);XB._t=setTimeout(markBacks,150)},true);
 markBacks();
 
