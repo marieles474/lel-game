@@ -1258,15 +1258,10 @@ skins.push(
 
 // ===== skin de admin: el presentador de LEL NOTICIAS =====
 {const face=ORIG;
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 100 100"><defs><clipPath id="c"><circle cx="50" cy="50" r="46"/></clipPath><clipPath id="f"><circle cx="50" cy="50" r="35.6"/></clipPath><radialGradient id="bg" cx=".5" cy=".3"><stop offset="0" stop-color="#3b6fd8"/><stop offset="1" stop-color="#0f1f5c"/></radialGradient></defs>`
-  +`<circle cx="50" cy="50" r="46" fill="url(#bg)"/>`
-  +`<g clip-path="url(#c)"><path d="M0 0H100V100H0Z" fill="url(#bg)"/><path d="M50 40L20 0M50 40L80 0M50 40L0 30M50 40L100 30" stroke="#fff" stroke-width="2" opacity=".12"/>`
-  +`<path d="M4 100Q8 78 30 74H70Q92 78 96 100Z" fill="#1e293b" stroke="#000" stroke-width="2"/><path d="M38 74L50 92L62 74Z" fill="#fff" stroke="#000" stroke-width="1.6"/>`
-  +`<circle cx="50" cy="44" r="36" fill="#fcdb60"/><image href="${face}" xlink:href="${face}" x="10" y="4" width="80" height="80" clip-path="url(#f)" transform="translate(0 -6)"/>`
-  +`<path d="M45 76H55L53 82L58 98L50 104L42 98L47 82Z" fill="#d90429" stroke="#000" stroke-width="1.8" stroke-linejoin="round"/><path d="M46 88L54 92M45 95L53 99" stroke="#fff" stroke-width="1.6" opacity=".6"/>`
-  +`<rect x="74" y="70" width="7" height="22" rx="3" fill="#111"/><circle cx="77.5" cy="68" r="6.5" fill="#333" stroke="#000" stroke-width="1.5"/>`
-  +`<rect x="16" y="13" width="34" height="11" rx="3" fill="#d90429"/><text x="35" y="21.4" font-size="7" font-weight="900" font-family="sans-serif" fill="#fff" text-anchor="middle">EN VIVO</text><circle cx="20.5" cy="18.5" r="2" fill="#fff"/></g>`
-  +`<circle cx="50" cy="50" r="46" fill="none" stroke="#111" stroke-width="4"/></svg>`;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 100 100">`
+  +`<path d="M40 72H60L57 79L63 95L50 100L37 95L43 79Z" fill="#d90429" stroke="#2b2400" stroke-width="2.6" stroke-linejoin="round"/><path d="M42 72H58L56 79H44Z" fill="#a8001c" stroke="#2b2400" stroke-width="2" stroke-linejoin="round"/><path d="M45 85L56 89M43 92L54 96" stroke="#fff" stroke-width="2" opacity=".55"/>`
+  +`<image href="${face}" xlink:href="${face}" x="11" y="0" width="78" height="78"/>`
+  +`</svg>`;
  skins.push({n:'presentador',news:1,ab:'news',d:'¡última hora!: cada ronda llega una noticia bomba: ronda regalada, reloj x2, +100 puntos, vida extra o monedas (no funciona en competitivo)',s:'data:image/svg+xml,'+encodeURIComponent(svg)})}
 
 const skEls=skins.map((k,i)=>{const d=mk('sk',`<img class="sk-i" src="${k.s}" alt=""><div>${k.n}</div>`);d.onclick=()=>applySkin(i);$('#skGrid').append(d);return d});
