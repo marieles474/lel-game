@@ -620,7 +620,7 @@ body.lite .raP:nth-child(n+12){display:none}
 .btn,.qb,.skx,.sk,.sc,.frR,#xBack{transition:transform .2s cubic-bezier(.3,1.6,.5,1),box-shadow .15s,filter .15s}
 .btn:hover,.skx:hover,.frR:hover,#xBack:hover{transform:translateY(-3px) scale(1.03);filter:brightness(1.06)}
 .btn:active,.skx:active,.frR:active,#xBack:active{transform:translateY(3px) scale(.95)!important;transition-duration:.06s}
-.screen:not(.hidden) .btn{animation:btnIn .5s cubic-bezier(.3,1.6,.5,1) backwards;animation-delay:var(--bd,0s)}
+.screen:not(.hidden) .btn{animation:btnIn .5s cubic-bezier(.3,1.6,.5,1) backwards;animation-delay:var(--bdl,0s)}
 @keyframes btnIn{from{opacity:0;transform:translateY(18px) scale(.7)}}
 #bPlay{animation:btnIn .5s cubic-bezier(.3,1.6,.5,1) backwards,playPulse 1.6s ease-in-out .8s infinite!important}
 @keyframes playPulse{0%,100%{scale:1}50%{scale:1.06}}
@@ -2466,7 +2466,7 @@ $('#bPerf').remove();
    const del=mk('btn','✔ resuelta');del.onclick=async()=>{try{await LELNET.raw('DELETE','rep/'+id);c.remove()}catch(e){toast('no se pudo borrar')}};acts.append(fill,del);c.append(acts);box.append(c)})})()}}
 
 // ===== animaciones de botones: aparecen en cascada y salpican al tocar =====
-{const stag=id=>{const sc=document.getElementById(id);if(!sc)return;let i=0;sc.querySelectorAll('.btn').forEach(b=>{if(b.offsetParent!==null||true)b.style.setProperty('--bd',Math.min(i++*0.045,.6)+'s')})};
+{const stag=id=>{const sc=document.getElementById(id);if(!sc)return;let i=0;sc.querySelectorAll('.btn').forEach(b=>{b.style.removeProperty('--bd');const d=Math.min(i++*0.045,.6);b.style.setProperty('--bdl',d+'s');if(id=='menu'&&b.id!='bPlay')b.style.animationDelay=(.12+d)+'s, '+(.92+d)+'s'})};
  {const _s=show;show=function(id){stag(id);_s(id)}}stag('menu');
  document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.btn,.qb,#xBack,.skx,.frR');if(!b||document.body.classList.contains('lite'))return;const r=document.createElement('i');r.className='rip';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';document.body.append(r);setTimeout(()=>r.remove(),520)},true)}
 // ===== IDIOMA: español (predeterminado), inglés y catalán =====
