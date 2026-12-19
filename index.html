@@ -850,13 +850,33 @@ Object.defineProperty(Array.prototype,'fyShuffle',{value:function(){for(let i=th
  const DB=T.db||'https://lel-game-default-rtdb.europe-west1.firebasedatabase.app';
  const IDT=T.idt||'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+KEY;
  const STK=T.stk||'https://securetoken.googleapis.com/v1/token?key='+KEY;
+ const SUP=T.sup||'https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+KEY;
  const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
  let tok=null,exp=0;
  async function idTok(){const rt=LS.g('lelfb');if(!rt)return null;if(tok&&Date.now()<exp-60000)return tok;
   try{const r=await fetch(STK,{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(rt)});const j=await r.json();if(!r.ok||!j.id_token){LS.s('lelfb',null);LS.s('lelfbe',null);return null}tok=j.id_token;exp=Date.now()+(+j.expires_in||3600)*1000;if(j.refresh_token)LS.s('lelfb',j.refresh_token);return tok}catch(e){return null}}
+ // llave propia de este dispositivo (Firebase Auth anónimo): la nube solo deja escribir a quien es dueño
+ let atok=null,aexp=0,aget=null;
+ async function anonTok(){if(atok&&Date.now()<aexp-60000)return atok;if(aget)return aget;aget=(async()=>{try{
+  const rt=LS.g('lelfa');if(rt){const r=await fetch(STK,{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(rt)});const j=await r.json().catch(()=>({}));
+   if(r.ok&&j.id_token){atok=j.id_token;aexp=Date.now()+(+j.expires_in||3600)*1000;if(j.refresh_token)LS.s('lelfa',j.refresh_token);if(j.user_id&&j.user_id!==LS.g('lelfau')){LS.s('lelfau',j.user_id);LS.s('lelfown',null)}return atok}
+   if(r.status>=400&&r.status<500){LS.s('lelfa',null)}else return null}
+  const r=await fetch(SUP,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({returnSecureToken:true})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.idToken)return null;
+  atok=j.idToken;aexp=Date.now()+(+j.expiresIn||3600)*1000;LS.s('lelfa',j.refreshToken);LS.s('lelfau',j.localId);LS.s('lelfown',null);return atok}catch(e){return null}finally{aget=null}})();return aget}
+ const anyTok=async()=>(await idTok())||(await anonTok());
+ const OWN=()=>{try{return JSON.parse(LS.g('lelfown')||'{}')||{}}catch(e){return{}}};
+ async function claim(sl,h){const t=await anonTok(),u=LS.g('lelfau');if(!t||!u)return 'err';
+  try{const r=await fetch(DB+'/own/'+sl+'/d/'+u+'.json?auth='+encodeURIComponent(t),{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(String(h||''))});
+   if(r.ok){const o=OWN();o[sl]=1;LS.s('lelfown',JSON.stringify(o));return 'ok'}return r.status==401||r.status==403?'no':'err'}catch(e){return 'err'}}
+ async function unclaim(sl){const t=await anonTok(),u=LS.g('lelfau');const o=OWN();delete o[sl];LS.s('lelfown',JSON.stringify(o));if(!t||!u)return;try{await fetch(DB+'/own/'+sl+'/d/'+u+'.json?auth='+encodeURIComponent(t),{method:'DELETE'})}catch(e){}}
+ // antes de escribir en algo de una cuenta, este dispositivo demuestra que es suyo (una sola vez)
+ async function ensure(fp){let m=/^(?:saves|reg|lb|prof)\/([a-z0-9_-]+)$/.exec(fp)||/^tor\/[^/]+\/([a-z0-9_-]+)$/.exec(fp);if(!m||LS.g('lelfb'))return;const sl=m[1];if(OWN()[sl])return;
+  const h=window.LELH?window.LELH(sl):null;if(h==null)return;await claim(sl,h)}
  const map=p=>{let m;if(m=/^admin\/(bans|kicks|cleans|cmds)$/.exec(p))return 'admin/'+m[1];if(m=/^data\/users\/[^/]+\/lists\/saves\/([a-z0-9_-]+)$/.exec(p))return 'saves/'+m[1];throw new Error('ruta')};
- const url=async(fp,auth)=>{let u=DB+'/'+fp+'.json';const t=auth?await idTok():null;if(t)u+='?auth='+encodeURIComponent(t);return u};
- const req=async(m,fp,body)=>{const r=await fetch(await url(fp,true),{method:m,headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined});const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error(r.status==401||r.status==403?'permiso':(j&&j.error)||('http '+r.status));return j};
+ const url=async(fp,auth)=>{let u=DB+'/'+fp+'.json';const t=auth?await anyTok():null;if(t)u+='?auth='+encodeURIComponent(t);return u};
+ const ownP=fp=>{const m=/^(?:saves|reg|lb|prof)\/([a-z0-9_-]+)$/.exec(fp)||/^tor\/[^/]+\/([a-z0-9_-]+)$/.exec(fp);return m&&m[1]};
+ const req=async(m,fp,body,again)=>{if(m!='GET'||/^saves\//.test(fp))await ensure(fp);const r=await fetch(await url(fp,true),{method:m,headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined});const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok&&(r.status==401||r.status==403)&&!again&&!LS.g('lelfb')){const sl=ownP(fp);if(sl&&OWN()[sl]){const o=OWN();delete o[sl];LS.s('lelfown',JSON.stringify(o));return req(m,fp,body,1)}}
+ if(!r.ok)throw new Error(r.status==401||r.status==403?'permiso':(j&&j.error)||('http '+r.status));return j};
  const dec=v=>{if(v==null)return null;try{return JSON.parse(v.j)}catch(e){return null}};
  const snap=v=>({exists:v!=null,data:()=>v});
  let up=null;const ping=()=>up||(up=fetch(DB+'/admin/bans.json').then(r=>r.ok).catch(()=>false));
@@ -869,14 +889,15 @@ Object.defineProperty(Array.prototype,'fyShuffle',{value:function(){for(let i=th
  const doc=p=>{const fp=map(p);return{
   async get(){return snap(dec(await req('GET',fp)))},
   async set(d){const o={j:JSON.stringify(d)};if(fp.startsWith('saves/')){o.n=String(d&&d.n||'');o.h=String(d&&d.h||'');await req('PUT',fp,o);try{const dd=d&&d.d||{},sus=window.saneData?window.saneData(dd):'';await req('PATCH','reg/'+fp.slice(6),{n:o.n,t:{'.sv':'timestamp'},pw:!!o.h,c:Math.round(+dd.lelcoins||0),sus:sus||null})}catch(e){}}else await req('PUT',fp,o)},
-  async delete(){await req('DELETE',fp);if(fp.startsWith('saves/'))try{await req('DELETE','reg/'+fp.slice(6))}catch(e){}},
+  async delete(){await req('DELETE',fp);if(fp.startsWith('saves/')){try{await req('DELETE','reg/'+fp.slice(6))}catch(e){}if(!LS.g('lelfb'))await unclaim(fp.slice(6))}},
   onSnapshot(cb,er){if(fp.startsWith('admin/')){const l={k:fp.slice(6),cb};AL.add(l);openES();pullAdmin();return()=>AL.delete(l)}
    let on=true;const tick=async()=>{if(!on)return;try{cb(await this.get())}catch(e){er&&er(e)}};tick();const t=setInterval(tick,60000);return()=>{on=false;clearInterval(t)}}}};
- window.LELNET={kind:'firebase',ok:ping,raw:(m,fp,b)=>req(m,fp,b),
+ window.LELNET={kind:'firebase',ok:ping,raw:(m,fp,b)=>req(m,fp,b),claim,unclaim,mine:sl=>!!OWN()[sl],
   list:async()=>{if(!(await idTok()))throw new Error('login');return (await req('GET','reg'))||{}},
   async login(email,pass){const r=await fetch(IDT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,password:pass,returnSecureToken:true})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||'login');tok=j.idToken;exp=Date.now()+(+j.expiresIn||3600)*1000;LS.s('lelfb',j.refreshToken);LS.s('lelfbe',j.email||email);return true},
   logout(){tok=null;exp=0;LS.s('lelfb',null);LS.s('lelfbe',null)},
   who:()=>LS.g('lelfb')?LS.g('lelfbe')||'admin':null};
+ setTimeout(()=>anonTok(),300);
  window.claude={use:async n=>{if(!(await ping()))return null;if(n=='user')return{id:async()=>'web'};if(n=='db')return{doc};return null}};
 }catch(e){}})();
 </script>
@@ -1513,14 +1534,18 @@ function saneData(d){try{if(!d||typeof d!='object')return 'datos vacíos';const 
  const b=n(d.lelbest);if(!isFinite(b)||b<0||b>1e6)return 'récord imposible';
  return ''}catch(e){return 'datos dañados'}}
 window.saneData=saneData;
+window.LELH=s=>{try{const k=Object.keys(AC).find(k=>k!='__guest__'&&slug(k)==s);return k?AC[k].h||'':null}catch(e){return null}};
 async function accDo(kind,n,p){const m=$('#accMsg');n=(n||'').trim();if(!okName(n)){m.textContent='nombre: de 2 a 16 letras, números, _ . -';return}
  if(isBanned(n)){m.textContent='esa cuenta está baneada';return}
- if(kind=='create'){if((['marietyles','mariequetes'].includes(n.toLowerCase())||['vpc714','elpollica33'].includes(n.toLowerCase()))&&!p){m.textContent='esa cuenta necesita contraseña';return}m.textContent='…';if(Object.keys(AC).some(k=>k.toLowerCase()==n.toLowerCase())){m.textContent='ese nombre ya existe';return}const ex=AC[n]||(await cloudGet(n));if(ex){m.textContent='ese nombre ya existe';return}
+ if(kind=='create'){if((['marietyles','mariequetes'].includes(n.toLowerCase())||['vpc714','elpollica33'].includes(n.toLowerCase()))&&!p){m.textContent='esa cuenta necesita contraseña';return}m.textContent='…';if(Object.keys(AC).some(k=>k.toLowerCase()==n.toLowerCase())){m.textContent='ese nombre ya existe';return}let cr='';if(window.LELNET&&LELNET.claim){cr=await LELNET.claim(slug(n),phash(n,p));if(cr=='no'){m.textContent='ese nombre ya existe';return}}
+  const ex=AC[n]||(await cloudGet(n));if(ex){if(cr=='ok')LELNET.unclaim(slug(n));m.textContent='ese nombre ya existe';return}
   flush();const fg=!CUR;if(fg)AC.__guest__={h:'',d:snap(),t:Date.now()};else if(AC[CUR])AC[CUR].d=snap();
   AC[n]={h:phash(n,p),d:fg?snap():{},t:Date.now()};
   if(fg){CUR=n;accWrite();cloudPush();accLbl();admSync();toast('cuenta creada · tu progreso ya está en ella');SESS=Date.now();try{localStorage.setItem('lelsess',SESS)}catch(e){}accRender()}else goTo(n,{});return}
  if(CUR==n){m.textContent='ya estás dentro de esa cuenta';return}
- m.textContent='…';let rec=AC[n];const cl=await cloudGet(n);if(!rec&&!cl){m.textContent='esa cuenta no existe';return}
+ m.textContent='…';let rec=AC[n];
+ if(window.LELNET&&LELNET.claim){const cr=await LELNET.claim(slug(n),phash(n,p));if(cr=='no'){m.textContent='contraseña incorrecta';return}}
+ const cl=await cloudGet(n);if(!rec&&!cl){m.textContent='esa cuenta no existe';return}
  const ref=cl||rec;if(ref.h!==phash(n,p)){m.textContent='contraseña incorrecta';return}if(rec&&cl&&rec.h!==cl.h){rec.h=cl.h;accWrite()}
  if(cl&&(!rec||(cl.t||0)>(rec.t||0)))rec=AC[n]={h:cl.h,d:cl.d,t:cl.t};
  leave();goTo(n,rec.d)}
@@ -1683,7 +1708,7 @@ function admAcc(B,inp){B.append(mk('row','<b>cuentas</b>'));
  cb.onclick=async()=>{const n=(nm.value||'').trim(),q=np.value;if(!n){say('escribe o toca el nombre de la cuenta');return}if(q.length<3){say('la contraseña nueva debe tener al menos 3 caracteres');return}
   say('cambiando…');const h=phash(n,q),t=Date.now();let done=false;
   const lk=Object.keys(AC).find(k=>k.toLowerCase()==n.toLowerCase()&&k!='__guest__');if(lk){AC[lk].h=h;AC[lk].t=t;accWrite();done=true}
-  if(CLD)try{const r=await CLD.db.doc(cpath(n)).get();if(r.exists){const o=r.data();await CLD.db.doc(cpath(n)).set(Object.assign({},o,{h,t}));done=true}}catch(e){say('la nube no dejó cambiarla ('+(e&&e.message||e)+')');return}
+  if(CLD)try{const r=await CLD.db.doc(cpath(n)).get();if(r.exists){const o=r.data();await CLD.db.doc(cpath(n)).set(Object.assign({},o,{h,t}));done=true;if(window.LELNET)try{await LELNET.raw('DELETE','own/'+slug(n))}catch(e){}}}catch(e){say('la nube no dejó cambiarla ('+(e&&e.message||e)+')');return}
   if(!done){say('esa cuenta no existe');return}np.value='';
   if(n.toLowerCase()!==CUR.toLowerCase())admAct('kick',n,()=>{});
   say('contraseña de «'+n+'» cambiada'+(n.toLowerCase()!==CUR.toLowerCase()?' · la he sacado de su sesión para que entre con la nueva':''))}}
