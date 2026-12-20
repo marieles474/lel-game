@@ -2209,12 +2209,12 @@ const PNX={
   s:{es:'26 minijuegos, skins, logros y música',en:'26 minigames, skins, achievements and music',ca:'26 minijocs, skins, assoliments i música'}}};
 function notesRender(){const L=cfg.lang||'es',B=$('#notesBody');B.innerHTML='';
  const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
- {const c=mk('div','pnCard pnSoon');c.append(mk('div','pnV','??? · '+({es:'1 de febrero',en:'February 1st',ca:'1 de febrer'})[L]));
+ {const c=mk('div','pnCard pnSoon');c.append(mk('div','pnV','??? · '+({es:'28 de diciembre',en:'December 28th',ca:'28 de desembre'})[L]));
   const hr=mk('div','pnHero'),im=mk('div','pnImgs');['❓','🔒','❓'].forEach((k,j)=>{const e=mk('div','pnImg pnEmo',k);e.style.animationDelay=(j*.3)+'s';e.style.setProperty('--r',((j%2?1:-1)*8)+'deg');im.append(e)});
   const hd=mk('div','pnHead');hd.append(mk('span','pnHT','???'));
-  const now=new Date(),y=now.getMonth()>=1&&now.getDate()>1||now.getMonth()>1?now.getFullYear()+1:now.getFullYear(),T=new Date(y,1,1),d=Math.ceil((T-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
+  const now=new Date(),y=now.getMonth()==11&&now.getDate()>28?now.getFullYear()+1:now.getFullYear(),T=new Date(y,11,28),d=Math.ceil((T-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
   const cd=d<=0?({es:'¡llega hoy!',en:'arrives today!',ca:'arriba avui!'})[L]:({es:'faltan ',en:'',ca:'falten '})[L]+d+({es:d==1?' día':' días',en:d==1?' day left':' days left',ca:d==1?' dia':' dies'})[L];
-  hr.append(im,hd,mk('div','pnSub',({es:'próxima actualización · 1 de febrero',en:'next update · February 1st',ca:'propera actualització · 1 de febrer'})[L]),mk('div','pnCount',cd));c.append(hr);
+  hr.append(im,hd,mk('div','pnSub',({es:'próxima actualización · 28 de diciembre',en:'next update · December 28th',ca:'propera actualització · 28 de desembre'})[L]),mk('div','pnCount',cd));c.append(hr);
   const bg=mk('div','pnBig');for(let k=0;k<4;k++){const d2=mk('div','pnTile');d2.append(mk('div','pnTE','🔒'),mk('div','pnTT','???'));bg.append(d2)}c.append(bg);B.append(c)}
  PN.forEach((n,i)=>{const X=PNX[n.v]||{},c=mk('div','pnCard '+(X.th||''));
   c.append(mk('div','pnV',n.v+(i==0?({es:' · actual',en:' · current',ca:' · actual'})[L]:'')));
