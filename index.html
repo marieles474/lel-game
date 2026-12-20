@@ -718,7 +718,7 @@ body.lite #bReto.dot{animation:none!important}
 .rtGrid{font-size:2.6rem;letter-spacing:4px;margin:6px 0;line-height:1.1}
 .rtTime{font-size:2.2rem!important}
 .rtPop{animation:raPop .45s cubic-bezier(.2,1.8,.4,1) both}
-.rtSh{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.rtSh .btn{min-width:0;padding:10px 6px;font-size:1rem;width:100%}
+.rtSh{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px}.rtB3{background:#fff!important;color:#2b2400!important}.rtDone{margin-top:6px;font-weight:900;color:#047857}.rtSh .btn{min-width:0;padding:10px 6px;font-size:1rem;width:100%}
 .rtB1{background:#7c3aed!important;color:#fff!important}.rtB2{background:#25d366!important;color:#0b3b20!important}
 .rtRow i small{font-size:.8rem;letter-spacing:1px;opacity:.9}
 .rfBox{background:linear-gradient(160deg,#fce7f3,#fff 60%,#ede9fe)!important}
@@ -2791,9 +2791,17 @@ SKD['influencer']={es:'vive con el móvil en la mano y cada cosa que hace se vue
 const gEm=f=>f==0?'🟩':f<3?'🟨':'🟥';
 const LELURL='https://marieles474.github.io/lel-game/';
 const refLink=()=>LELURL+(CUR?'?ref='+encodeURIComponent(slug(CUR)):'');
-function shareTxt(txt){try{if(navigator.share){navigator.share({text:txt}).catch(()=>{});return}}catch(e){}
- try{navigator.clipboard.writeText(txt).then(()=>toast('📋 '+t3('copiado: pégalo donde quieras','copied: paste it anywhere','copiat: enganxa-ho on vulguis')),()=>toast(txt))}catch(e){toast(txt)}}
-const waTxt=txt=>{try{window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')}catch(e){}};
+// compartir sin que la app se quede en blanco: guarda antes de salir y abre WhatsApp directamente (no una página web)
+const isMob=()=>/iphone|ipad|ipod|android/i.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+function copyTxt(txt,cb){const ok=()=>{toast('📋 '+t3('copiado: pégalo en WhatsApp o donde quieras','copied: paste it in WhatsApp or anywhere','copiat: enganxa-ho a WhatsApp o on vulguis'));cb&&cb()};
+ const old=()=>{try{const t=document.createElement('textarea');t.value=txt;t.setAttribute('readonly','');t.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.append(t);t.select();t.setSelectionRange(0,txt.length);const r=document.execCommand('copy');t.remove();r?ok():toast(txt)}catch(e){toast(txt)}};
+ try{navigator.clipboard?navigator.clipboard.writeText(txt).then(ok,old):old()}catch(e){old()}}
+function shareTxt(txt,cb){try{accSave()}catch(e){}
+ try{if(navigator.share){navigator.share({text:txt}).then(()=>cb&&cb(),e=>{if(e&&e.name!='AbortError')copyTxt(txt,cb)});return}}catch(e){}copyTxt(txt,cb)}
+function waTxt(txt,cb){try{accSave()}catch(e){}cb&&cb();const enc=encodeURIComponent(txt);
+ if(isMob()){const a=document.createElement('a');a.href='whatsapp://send?text='+enc;a.rel='noopener';a.style.display='none';document.body.append(a);a.click();a.remove()}
+ else{try{window.open('https://web.whatsapp.com/send?text='+enc,'_blank','noopener')}catch(e){}}}
+const rtSh=()=>{const r=V5.rt.d[today()];if(r&&!r.sh){r.sh=1;v5s();try{accSave()}catch(e){}}setTimeout(()=>{if(!$('#reto').classList.contains('hidden'))retoRender()},400)};
 const secTxt=ms=>{const v=(ms/1000).toFixed(1);return (cfg.lang=='en'?v:v.replace('.',','))+' s'};
 function rtText(){const r=V5.rt.d[today()]||{},g=r.g||'⬛⬛⬛⬛⬛',ok=[...g].filter(x=>x=='🟩').length;
  return 'lel game · '+t3('reto','challenge','repte')+' #'+(r.num||rtNum())+' 😄\n'+g+'  '+ok+'/5\n'+(r.ab?'🏳️ '+t3('me rendí','I gave up','em vaig rendir'):'⏱️ '+secTxt(r.t))+' · 🔥 '+t3('racha ','streak ','ratxa ')+rtCur()+'\n'+t3('¿me ganas? ','can you beat me? ','em guanyes? ')+refLink()}
@@ -2835,7 +2843,8 @@ async function retoRender(fresh){const B=$('#retoBody');B.innerHTML='';const k=t
   if(!r.ab)c.append(mkE('b','rtTime','⏱️ '+secTxt(r.t)),mkE('p','',t3('tiempo jugando: ','play time: ','temps jugant: ')+secTxt(r.ms)+' · '+t3('fallos: ','fails: ','errors: ')+r.f+' (+'+r.f*5+' s)'+(r.c?' · +'+r.c+' 🪙':'')));
   c.append(mkE('div','rtStk','🔥 '+t3('tu racha: ','your streak: ','la teva ratxa: ')+cur+' · '+t3('mejor: ','best: ','millor: ')+V5.rt.best),
    mkE('div','rtNext','⏳ '+t3('el próximo reto sale en ','next challenge in ','el proper repte surt d\'aquí a ')+untilMid()));
-  const sh=mkE('div','rtSh');sh.append(bigBtn('📤 '+t3('compartir','share','compartir'),'rtB1',()=>shareTxt(rtText())),bigBtn('💬 WhatsApp','rtB2',()=>waTxt(rtText())));c.append(sh)}
+  if(r.sh)c.append(mkE('div','rtDone','✔ '+t3('ya lo has compartido','already shared','ja ho has compartit')));
+  const sh=mkE('div','rtSh');sh.append(bigBtn('📤 '+t3('compartir','share','compartir'),'rtB1',()=>shareTxt(rtText(),rtSh)),bigBtn('💬 WhatsApp','rtB2',()=>waTxt(rtText(),rtSh)),bigBtn('📋 '+t3('copiar','copy','copiar'),'rtB3',()=>copyTxt(rtText(),rtSh)));c.append(sh)}
  B.append(c);refBox(B);
  const lb=mkE('div','trLb');lb.append(mkE('b','','📋 '+t3('clasificación de hoy','today\'s ranking','classificació d\'avui')));const ls=mkE('div','trList','…');lb.append(ls);B.append(lb);
  if(!online()){ls.textContent=t3('la clasificación necesita la nube (juega en la web de GitHub)','the ranking needs the cloud (play on the GitHub site)','la classificació necessita el núvol (juga a la web de GitHub)');return}
@@ -2850,7 +2859,7 @@ function refBox(B){const x=mkE('div','trPz rfBox'),n=Object.keys(V5.refP).length
  const hd=mkE('div','rfHd');const im=mkE('img','sk-i');im.src=k.s;im.alt='';const tx=mkE('div');tx.append(mkE('b','','👥 '+t3('invita a tus amigos','invite your friends','convida els teus amics')),mkE('p','',t3('si alguien crea su cuenta con tu enlace, los dos ganáis 50 🪙. con 5 invitados consigues la skin exclusiva «influencer»','if someone creates an account with your link, you both get 50 🪙. with 5 invites you get the exclusive «influencer» skin','si algú crea el seu compte amb el teu enllaç, tots dos guanyeu 50 🪙. amb 5 convidats aconsegueixes la skin exclusiva «influencer»')));hd.append(im,tx);x.append(hd);
  if(!CUR){x.append(mkE('small','trNote',t3('crea una cuenta para tener tu enlace de invitación','create an account to get your invite link','crea un compte per tenir el teu enllaç d\'invitació')));B.append(x);return}
  const pb=mkE('div','rfBar');const fi=mkE('i');fi.style.width=Math.min(100,n/5*100)+'%';pb.append(fi);x.append(mkE('div','rfN','🎟️ '+t3('invitados: ','invited: ','convidats: ')+n+(n<5?' / 5':' · ✔ influencer')),pb,mkE('div','rfL',refLink()));
- const sh=mkE('div','rtSh');sh.append(bigBtn('📤 '+t3('invitar','invite','convidar'),'rtB1',()=>shareTxt(invTxt())),bigBtn('💬 WhatsApp','rtB2',()=>waTxt(invTxt())));x.append(sh);
+ const sh=mkE('div','rtSh');sh.append(bigBtn('📤 '+t3('invitar','invite','convidar'),'rtB1',()=>shareTxt(invTxt())),bigBtn('💬 WhatsApp','rtB2',()=>waTxt(invTxt())),bigBtn('📋 '+t3('copiar','copy','copiar'),'rtB3',()=>copyTxt(invTxt())));x.append(sh);
  if(!online())x.append(mkE('small','trNote',t3('las invitaciones necesitan la nube (juega en la web de GitHub)','invites need the cloud (play on the GitHub site)','les invitacions necessiten el núvol (juga a la web de GitHub)')));B.append(x)}
 (()=>{try{const q=new URLSearchParams(location.search).get('ref');if(q){if(/^[a-z0-9_-]{2,16}$/.test(q)&&!localStorage.getItem('lelrefd'))localStorage.setItem('lelref',q);history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}})();
 async function refSync(){if(!CUR||!online())return;const me=slug(CUR);
