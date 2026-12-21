@@ -741,6 +741,9 @@ html[lang=ca] body.retomode #game::before{content:"📅 REPTE DEL DIA · DIFÍCI
 /* los marcadores de texto nunca bloquean los toques */
 .cnt{pointer-events:none}.cnt button,.cnt input,.cnt a,.cnt [role=button]{pointer-events:auto}
 .bsC{pointer-events:none!important}.bsP{z-index:5!important}
+.admBossG{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin:6px 0 4px}
+.admBossB{min-width:0!important;padding:8px 4px!important;font-size:.82rem!important;line-height:1.1;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;white-space:normal}
+.admBossB img{width:46px;height:46px}
 /* navidad */
 #xsnow{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden;display:none}
 body.xmas #xsnow{display:block}
@@ -1388,6 +1391,12 @@ function admRender(){const B=$('#admBody');B.innerHTML='';
  const lv=inp(AD.lv,'number');lv.min=1;lv.style.width='90px';lv.onchange=()=>{AD.lv=Math.max(1,Math.floor(+lv.value)||1);adSave()};row('nivel mínimo',lv);
  const rn=inp(10,'number');rn.min=0;rn.style.width='90px';row('rondas (0 = infinito)',rn);
  B.append(sm('empezar partida',()=>{go(Math.max(0,Math.floor(+rn.value)||0))},';width:100%'));
+ {const hd=mk('row','<b>⚔️ pelear contra un jefe</b>');hd.style.cssText='width:100%;justify-content:center;margin-top:10px';B.append(hd);
+  const nt=mk('row','se juega de verdad: sin ganar solo ni minijuego fijo durante la pelea');nt.style.cssText='width:100%;justify-content:center;font-size:.85rem;opacity:.75;text-align:center';B.append(nt);
+  const gr=document.createElement('div');gr.className='admBossG';
+  [...BOSS,null].forEach(Bx=>{const x=document.createElement('button');x.className='btn admBossB';
+   if(Bx){const im=document.createElement('img');im.className='sk-i';im.src=Bx.s;im.alt='';x.append(im,mk('span',Bx.n))}else x.append(mk('span','🎲 al azar'));
+   x.onclick=()=>admBoss(Bx||BOSS[Math.floor(Math.random()*BOSS.length)]);gr.append(x)});B.append(gr)}
  const co=inp(coins,'number');co.style.width='110px';row('monedas',co);
  B.append(sm('poner monedas',()=>{coins=Math.max(0,+co.value||0);svc();$('#wal').innerHTML='🪙 <b>'+coins+'</b>'},';width:100%'));
  const t1=inp(TX.title||TXD.title),t2=inp(TX.play||TXD.play),t3=inp(TX.cred||TXD.cred);
@@ -2680,7 +2689,7 @@ const BOSS=[
  {id:'tarea',n:'la tarea infinita',p:['📄','✏️','📚','📝'],s:sv('#fdfcf5','<path d="M14 30H86M14 44H86M14 72H86M14 86H86" stroke="#93c5fd" stroke-width="2"/><path d="M26 6V96" stroke="#fca5a5" stroke-width="2"/><path d="M28 48L44 54M72 48L56 54" stroke="#2b2400" stroke-width="5"/>'+eye(36,60)+eye(64,60)+'<path d="M34 80Q50 72 66 80" stroke="#2b2400" stroke-width="4.5" fill="none"/><path d="M74 6L92 24L86 30L68 12Z" fill="#fbbf24" stroke="#2b2400" stroke-width="2.5"/><path d="M68 12L64 2L74 6Z" fill="#2b2400"/>')},
  {id:'grunon',n:'el rey de los gruñones',p:['💢','😠','💥'],s:sv('#8b5cf6','<path d="M16 30L22 4L36 18L50 0L64 18L78 4L84 30Z" fill="#fbbf24" stroke="#2b2400" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="16" r="4" fill="#ef4444"/><path d="M20 42L44 50M80 42L56 50" stroke="#2b2400" stroke-width="6"/>'+eye(35,56)+eye(65,56)+'<path d="M30 82Q50 64 70 82" stroke="#2b2400" stroke-width="6" fill="none"/><path d="M82 30l6-6M86 36l8-2" stroke="#ef4444" stroke-width="3"/>')}];
 let bossQ=[];const bossNext=()=>{if(!bossQ.length)bossQ=[...BOSS].fyShuffle();return bossQ.pop()};
-function bossGame(){const B=bossNext();return {name:'⚔️ ¡jefe! '+B.n,boss:B,desc:t3('3 fases: rompe sus ataques, golpéale cuando baje el escudo y machácalo','3 phases: break its attacks, hit it when the shield drops and smash it','3 fases: trenca els seus atacs, colpeja\'l quan baixi l\'escut i aixafa\'l'),time:42000,timeoutWin:false,start(b,end){
+function bossGame(force){const B=force||bossNext();return {name:'⚔️ ¡jefe! '+B.n,boss:B,desc:t3('3 fases: rompe sus ataques, golpéale cuando baje el escudo y machácalo','3 phases: break its attacks, hit it when the shield drops and smash it','3 fases: trenca els seus atacs, colpeja\'l quan baixi l\'escut i aixafa\'l'),time:42000,timeoutWin:false,start(b,end){
  const W=b.clientWidth,H=b.clientHeight;let ph=0,done=false,hp=100;b.append(mk('bsBg',''));
  const hpW=mk('bsHp','<b></b><i><u></u></i>');hpW.querySelector('b').textContent=B.n;b.append(hpW);const hpU=hpW.querySelector('u');
  const bo=mk('bsB','');const im=document.createElement('img');im.className='sk-i';im.src=B.s;im.alt='';bo.append(im);b.append(bo);
@@ -2710,6 +2719,10 @@ function bossGame(){const B=bossNext();return {name:'⚔️ ¡jefe! '+B.n,boss:B
     if(!window.COMPON){let cc=10+(ab('hunter')?10:0);coins+=cc;svc();score+=40+(ab('podium')?25:0);hud();toast('⚔️ '+t3('jefe derrotado: +','boss defeated: +','cap derrotat: +')+cc+' 🪙')}end(true)},1000)}}};
  T(()=>phase(1),300)}}}
 window.bossPick=()=>!window.COMPON&&!(AD.on&&AD.forced)&&(round+1)%10==0?bossGame():null;
+// pelea suelta contra un jefe desde el panel admin (se juega de verdad, luego todo vuelve como estaba)
+function admBoss(Bx){if(window.ADBOSS)return;window.ADBOSS={win:AD.win,forced:AD.forced,god:AD.god,mq:cfg.mqAuto};AD.win=false;AD.forced='';cfg.mqAuto=false;
+ const _bp=window.bossPick;window.bossPick=()=>{window.bossPick=_bp;return bossGame(Bx)};go(1)}
+{const _s=show;show=function(id){if(window.ADBOSS&&id!='game'){const o=window.ADBOSS;window.ADBOSS=null;AD.win=o.win;AD.forced=o.forced;AD.god=o.god;cfg.mqAuto=o.mq}return _s.apply(this,arguments)}}
 // ---------- torneo semanal ----------
 const wkMon=(d=new Date())=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);return x};
 const wkKey=d=>dkey(wkMon(d));const wkEnd=()=>{const m=wkMon();return new Date(m.getFullYear(),m.getMonth(),m.getDate()+7)};
