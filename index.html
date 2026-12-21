@@ -3106,7 +3106,7 @@ function titRender(){const B=$('#titBody');B.innerHTML='';const cur=tiCur();
  const top=mkE('div','tiNow');top.append(mkE('small','',t3('título puesto','equipped title','títol posat')));tiBadge(top,cur,CUR?slug(CUR):'');B.append(top);
  const grp=(title,list)=>{if(!list.length)return;const g=mkE('div','tiGrp');g.append(mkE('b','tiGh',title));const wr=mkE('div','tiList');
   list.forEach(t=>{const has=tiHas(t.id),on=cur==t.id;const e=mkE('button','tiIt'+(has?'':' lock')+(on?' on':'')+(t.cus?' cus':''));e.append(mkE('span','tiN',(has?'':'🔒 ')+(t.cus?'✨ ':'')+tiTxt(t.id)));
-   const how=t.ach?(t.cus?t3('logro «','achievement «','assoliment «')+t.ach[1]+'»: ':'')+t.ach[2]:t.lv?t3('pase de lelos · nivel ','lelos pass · level ','passi de lelos · nivell ')+t.lv:t.h?t3(...t.h):'';if(!has||on)e.append(mkE('small','tiH',on?'✔ '+t3('puesto','equipped','posat'):how));
+   const trx=x=>{try{return tx(x,cfg.lang)||x}catch(e){return x}};const how=t.ach?(t.cus?t3('logro «','achievement «','assoliment «')+trx(t.ach[1])+'»: ':'')+trx(t.ach[2]):t.lv?t3('pase de lelos · nivel ','lelos pass · level ','passi de lelos · nivell ')+t.lv:t.h?t3(...t.h):'';if(!has||on)e.append(mkE('small','tiH',on?'✔ '+t3('puesto','equipped','posat'):how));
    e.onclick=()=>{if(!has){toast('🔒 '+how);beep(180,.08);return}V5.title=t.id;v5s();beep(760,.08);try{profSoon()}catch(e){}try{accSave()}catch(e){}titRender()};wr.append(e)});g.append(wr);B.append(g)};
  const sp=TIX.filter(t=>!t.lv&&(!t.only||(CUR&&slug(CUR)==t.only)));grp('⭐ '+t3('especiales','special','especials'),sp);
  grp('✨ '+t3('títulos únicos de logros','unique achievement titles','títols únics d\'assoliments'),ACH.map(a=>tiFind('a:'+a[0])).filter(t=>t&&t.cus).sort((a,b)=>tiHas(b.id)-tiHas(a.id)));
@@ -3126,9 +3126,9 @@ const rkw=(s,L)=>s.replace(/\b(bronce|platino|oro|magma|surrealista|imposible|Di
 const W=(L,es,en,ca)=>L=='en'?en:L=='ca'?ca:es;
 const PAT=[
  [/^▶ (.+)$/,(m,L)=>'▶ '+(tx(m[1],L)||m[1])],
- [/^🔒 (.+)$/,(m,L)=>'🔒 '+tx(m[1],L)],
- [/^🏆 (.+?) · \+([\d.]+) 🪙$/,(m,L)=>'🏆 '+tx(m[1],L)+' · +'+m[2]+' 🪙'],
- [/^\+(\d+) 🪙 · skin (.+)$/,(m,L)=>'+'+m[1]+' 🪙 · skin '+tx(m[2],L)],
+ [/^🔒 (.+)$/,(m,L)=>'🔒 '+(tx(m[1],L)||m[1])],
+ [/^🏆 (.+?) · \+([\d.]+) 🪙$/,(m,L)=>'🏆 '+(tx(m[1],L)||m[1])+' · +'+m[2]+' 🪙'],
+ [/^\+(\d+) 🪙 · skin (.+)$/,(m,L)=>'+'+m[1]+' 🪙 · skin '+(tx(m[2],L)||m[2])],
  [/^🎁 ¡skin «(.+)» desbloqueada!$/,(m,L)=>W(L,'',`🎁 skin «${tx(m[1],L)}» unlocked!`,`🎁 skin «${tx(m[1],L)}» desbloquejada!`)],
  [/^(\d+) rondas$/,(m,L)=>m[1]+W(L,'',' rounds',' rondes')],
  [/^logros (\d+)\/(\d+)$/,(m,L)=>W(L,'','achievements ','assoliments ')+m[1]+'/'+m[2]],
