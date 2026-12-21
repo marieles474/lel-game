@@ -2720,8 +2720,11 @@ function bossGame(force){const B=force||bossNext();return {name:'⚔️ ¡jefe! 
  T(()=>phase(1),300)}}}
 window.bossPick=()=>!window.COMPON&&!(AD.on&&AD.forced)&&(round+1)%10==0?bossGame():null;
 // pelea suelta contra un jefe desde el panel admin (se juega de verdad, luego todo vuelve como estaba)
-function admBoss(Bx){if(window.ADBOSS)return;window.ADBOSS={win:AD.win,forced:AD.forced,god:AD.god,mq:cfg.mqAuto};AD.win=false;AD.forced='';cfg.mqAuto=false;
+function admBoss(Bx){if(window.ADBOSS)return;window.ADBOSSLAST=Bx;window._admBossGo=true;window.ADBOSS={win:AD.win,forced:AD.forced,god:AD.god,mq:cfg.mqAuto};AD.win=false;AD.forced='';cfg.mqAuto=false;
  const _bp=window.bossPick;window.bossPick=()=>{window.bossPick=_bp;return bossGame(Bx)};go(1)}
+// «otra vez» repite la pelea contra el mismo jefe; cualquier otra partida lo olvida
+{const _g=go;go=function(n){if(!window._admBossGo)window.ADBOSSLAST=null;window._admBossGo=false;return _g(n)}}
+$('#bAgain').onclick=()=>{if(window.ADBOSSLAST)return admBoss(window.ADBOSSLAST);go(total)};
 {const _s=show;show=function(id){if(window.ADBOSS&&id!='game'){const o=window.ADBOSS;window.ADBOSS=null;AD.win=o.win;AD.forced=o.forced;AD.god=o.god;cfg.mqAuto=o.mq}return _s.apply(this,arguments)}}
 // ---------- torneo semanal ----------
 const wkMon=(d=new Date())=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);return x};
