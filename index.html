@@ -948,10 +948,10 @@ body.paper #menu .title{display:none}.inocT{display:none}
 body.paper .inocT{display:flex;align-items:center;justify-content:center;gap:4px;transform:rotate(-3deg);margin-bottom:-4px}
 .inocT img{width:clamp(64px,18vw,104px);height:auto;animation:inW 3s ease-in-out infinite}.inocT .inocF{object-fit:contain;aspect-ratio:1}.inocT .inocW{width:clamp(250px,70vw,460px);animation:none}
 @keyframes inW{50%{transform:rotate(8deg)}}
-body.paper .btn{font-family:inherit!important;background:#fff!important;color:#222!important;border:3px solid #333!important;border-radius:14px 22px 12px 26px/20px 12px 24px 14px!important;box-shadow:3px 4px 0 rgba(0,0,0,.18)!important;background-image:repeating-linear-gradient(-28deg,var(--cray,rgba(250,204,21,.55)) 0 5px,transparent 5px 11px)!important}
-body.paper .btn:nth-of-type(3n){--cray:rgba(96,165,250,.5)}body.paper .btn:nth-of-type(3n+1){--cray:rgba(74,222,128,.5)}body.paper .btn:nth-of-type(3n+2){--cray:rgba(251,113,133,.5)}
+body.paper .btn:not(#game .btn):not(#torPlay .btn){font-family:inherit!important;background:#fff!important;color:#222!important;border:3px solid #333!important;border-radius:14px 22px 12px 26px/20px 12px 24px 14px!important;box-shadow:3px 4px 0 rgba(0,0,0,.18)!important;background-image:repeating-linear-gradient(-28deg,var(--cray,rgba(250,204,21,.55)) 0 5px,transparent 5px 11px)!important}
+body.paper .btn:not(#game .btn):nth-of-type(3n){--cray:rgba(96,165,250,.5)}body.paper .btn:not(#game .btn):nth-of-type(3n+1){--cray:rgba(74,222,128,.5)}body.paper .btn:not(#game .btn):nth-of-type(3n+2){--cray:rgba(251,113,133,.5)}
 body.paper #mgrid .btn:nth-child(odd){transform:rotate(-2deg)}body.paper #mgrid .btn:nth-child(even){transform:rotate(2.5deg)}
-body.paper .pill,body.paper .sc,body.paper .sk,body.paper .ach,body.paper .tile,body.paper .skx,body.paper .pnCard,body.paper .row,body.paper .xmh{background:#fff!important;color:#222!important;border:2.5px solid #333!important;border-radius:16px 8px 18px 10px!important;box-shadow:2px 3px 0 rgba(0,0,0,.15)!important}
+body.paper .pill:not(#game *):not(#torPlay *),body.paper .sc:not(#game *):not(#torPlay *),body.paper .sk:not(#game *):not(#torPlay *),body.paper .ach:not(#game *):not(#torPlay *),body.paper .skx:not(#game *):not(#torPlay *),body.paper .pnCard:not(#game *):not(#torPlay *),body.paper .row:not(#game *):not(#torPlay *),body.paper .xmh:not(#game *):not(#torPlay *){background:#fff!important;color:#222!important;border:2.5px solid #333!important;border-radius:16px 8px 18px 10px!important;box-shadow:2px 3px 0 rgba(0,0,0,.15)!important}
 body.paper h1,body.paper h2{font-family:inherit!important;color:#222!important;text-shadow:none!important}
 body.paper #ver{font-family:inherit;color:#e11d48;font-size:1.2rem;transform:rotate(-8deg)}
 body.paper #fall,body.paper #mdeco{display:none!important}
@@ -963,7 +963,7 @@ body.paper .inocT img:first-child{width:clamp(80px,22vw,120px)}
 body.paper #bPlay,body.paper #bReto,body.paper #mgrid #bPase,body.paper #bMis,body.paper #bTor,body.paper #mgrid .btn{background-color:#fff!important;color:#222!important}
 body.paper #mgrid #bPase{background:#fff repeating-linear-gradient(-28deg,rgba(192,132,252,.5) 0 5px,transparent 5px 11px)!important}body.paper #bReto{background:#fff repeating-linear-gradient(-28deg,rgba(45,212,191,.5) 0 5px,transparent 5px 11px)!important}
 body.inoc #skGrid .sk:not(.inocK){display:none!important}
-body.paper .xmh{background:#fff!important}
+body.paper .xmh:not(#game *):not(#torPlay *){background:#fff!important}
 /* troleos */
 #trlB{position:absolute;right:10px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:3px solid #222;background:#fff;font:800 1rem inherit;box-shadow:0 4px 0 #222}#trlB img{width:30px;height:30px}#trlB:disabled{opacity:.5}
 #game.trRev{transform:rotate(180deg);transition:transform .5s}#game.trMir{transform:scaleX(-1);transition:transform .5s}#game{transition:transform .5s}
@@ -3570,7 +3570,7 @@ function inocApply(){const on=INOC();document.body.classList.toggle('inoc',on);d
 {const _a=admRender;admRender=function(){_a.apply(this,arguments);if(!AD.on||AD.mod)return;const B=$('#admBody');const t=mk('row','<span>🃏 update del 28 de diciembre</span>');t.style.cssText='width:100%;justify-content:center;font-weight:800;margin-top:10px';B.append(t);
  const p=localStorage.getItem('lelinocP')=='1';const b1=mk('btn',p?'quitar la prueba del 28':'probar la update del 28');b1.style.cssText='width:100%;min-width:0';b1.onclick=()=>{try{localStorage.setItem('lelinocP',p?'0':'1')}catch(e){}inocApply();admRender();toast(p?'prueba quitada':'🃏 modo 28 de diciembre activado (solo en este dispositivo)')};B.append(b1);
  const g=mk('admBossG','');TRK.forEach(([k,nm])=>{const b=mk('btn admBossB',nm);b.onclick=()=>{show('game');setTimeout(()=>trlEffect(k,'el admin'),300);setTimeout(()=>{if(!COMP.on)show('adm')},9000)};g.append(b)});B.append(mk('row','<span>probar troleos en ti</span>'));B.append(g)}}
-{const _v=skVis;skVis=()=>INOC()?[KID_I]:_v()}
+{const _v=skVis;skVis=()=>INOC()?(OWN.has('troll')?[KID_I,TRL_I]:[KID_I]):_v()}
 SKD['dibujito']={es:'lo dibujé yo solito con las ceras de colores. mamá dice que es precioso y que lo va a poner en la nevera',en:'i drew it all by myself with crayons. mom says it is beautiful and will put it on the fridge',ca:'el vaig dibuixar jo solet amb les ceres de colors. la mama diu que és preciós i que el posarà a la nevera'};
 SKD['troll']={es:'problem? solo se vendió el 28 de diciembre, por 67,67 monedas exactas',en:'problem? only sold on December 28th, for exactly 67.67 coins',ca:'problem? només es va vendre el 28 de desembre, per 67,67 monedes exactes'};
 
