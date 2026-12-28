@@ -57,7 +57,7 @@ h1{font-size:clamp(2.6rem,12vw,4.6rem);margin:0;font-weight:600;letter-spacing:-
 .pair .btn{font-size:2.4rem;min-width:140px}
 .grid{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;gap:8px}
 .cell{cursor:pointer;animation:pop .3s both}
-.cell.odd img{filter:hue-rotate(150deg)}
+.cell.odd img{filter:hue-rotate(150deg)}body.monoSk .cell.odd img{filter:sepia(1) saturate(5) hue-rotate(160deg)}
 .cnt{position:absolute;top:6px;width:100%;text-align:center;font-size:1.3rem;opacity:.8}
 #bounce{position:absolute;inset:0;overflow:hidden;z-index:1;pointer-events:none}#bounce img{position:absolute;left:0;top:0}
 #bSkins{background:#3b82f6;color:#fff}#bSkins:hover{background:#60a5fa;color:#fff}
@@ -3586,6 +3586,9 @@ function paperRow(){const st=$('#settings');if(!st)return;let r=$('#paperRow');i
  if(!r){r=document.createElement('div');r.className='row';r.id='paperRow';st.insertBefore(r,st.querySelector('[data-back]'))}r.innerHTML='';
  r.append(document.createTextNode('🖍️ '+t3('modo papel','paper mode','mode paper')+' '));const b=mk('btn',V5.paper?t3('sí','yes','sí'):'no');b.style.minWidth='140px';
  b.onclick=()=>{V5.paper=!V5.paper;v5s();try{accSave()}catch(e){}beep(V5.paper?880:440,.1);setTimeout(()=>location.reload(),400)};r.append(b)}
+
+// skins en blanco y negro: en «el raro» la cara distinta se tiñe de color
+{const MONO=new Set(['troll','dibujito']);const _a=applySkin;applySkin=function(i){const r=_a.apply(this,arguments);document.body.classList.toggle('monoSk',!!(skins[cfg.skin]&&MONO.has(skins[cfg.skin].n)));return r};document.body.classList.toggle('monoSk',!!(skins[cfg.skin]&&MONO.has(skins[cfg.skin].n)))}
 inocApply();setInterval(()=>{const on=INOC();if(PAPER()!=EMON){location.reload();return}if(on!=document.body.classList.contains('inoc'))inocApply()},60000);
 
 // ===== troleos en competitivo (skin troll) =====
