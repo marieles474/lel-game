@@ -964,6 +964,7 @@ body.paper #bPlay,body.paper #bReto,body.paper #mgrid #bPase,body.paper #bMis,bo
 body.paper #mgrid #bPase{background:#fff repeating-linear-gradient(-28deg,rgba(192,132,252,.5) 0 5px,transparent 5px 11px)!important}body.paper #bReto{background:#fff repeating-linear-gradient(-28deg,rgba(45,212,191,.5) 0 5px,transparent 5px 11px)!important}
 body.inoc #skGrid .sk:not(.inocK){display:none!important}
 body.paper .xmh:not(#game *):not(#torPlay *){background:#fff!important}
+body.inoc .ncRow{display:none!important}
 /* troleos */
 #trlB{position:absolute;right:10px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:3px solid #222;background:#fff;font:800 1rem inherit;box-shadow:0 4px 0 #222}#trlB img{width:30px;height:30px}#trlB:disabled{opacity:.5}
 #game.trRev{transform:rotate(180deg);transition:transform .5s}#game.trMir{transform:scaleX(-1);transition:transform .5s}#game{transition:transform .5s}
@@ -3341,7 +3342,7 @@ V5.codes=V5.codes||{};
 const cdNorm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
 const cdHash=x=>rtSeed('code|'+x);
 const CODES={1231323118:{s:'verity'},520301112:{c:67,s:'67',k:'67'},2603518430:{c:67,s:'67',k:'67'},4066856102:{c:20,s:'mortadela'},2062983028:{c:100,s:'llave maestra',u:'1.9'},
- 2409642812:{c:50},3670900752:{c:25},3562072647:{c:1,m:['toma, una. no seas avaricioso 😂','here, have one. don\'t be greedy 😂','té, una. no siguis avariciós 😂']},3354958584:{troll:['😏 buen intento. no eres admin.','😏 nice try. you\'re not an admin.','😏 bon intent. no ets admin.']}};
+ 2409642812:{c:50},3670900752:{c:25},3562072647:{c:1,m:['toma, una. no seas avaricioso 😂','here, have one. don\'t be greedy 😂','té, una. no siguis avariciós 😂']},2734666084:{c:67,u:'v67',m:['🃏 ¡inocente, inocente! +67 🪙… justo 0,67 menos de lo que cuesta la troll','🃏 april fool! +67 🪙… exactly 0.67 less than the troll costs','🃏 innocent, innocent! +67 🪙… just 0.67 less than the troll costs']},3354958584:{troll:['😏 buen intento. no eres admin.','😏 nice try. you\'re not an admin.','😏 bon intent. no ets admin.']}};
 const cdCount=()=>Object.keys(V5.codes).length;
 const s9=()=>{S.cdN=cdCount()};s9();
 ACH.push(['cd1','cazador de códigos','canjea tu primer código secreto',{c:10},'cdN',1],['cd5','hacker','canjea 5 códigos secretos',{c:40},'cdN',5]);
@@ -3552,11 +3553,11 @@ function inocApply(){const on=INOC();document.body.classList.toggle('inoc',on);d
  skEls[TRL_I].classList.toggle('inocK',OWN.has('troll'));refreshLocks();
  if(on){if(!V5.inocEq&&cfg.skin!=KID_I&&cfg.skin!=TRL_I){V5.inocPrev=cfg.skin;V5.inocEq=1;v5s();applySkin(KID_I);save()}}
  else if(V5.inocEq){const pv=V5.inocPrev;V5.inocEq=0;delete V5.inocPrev;v5s();if(cfg.skin==KID_I&&pv!=null&&skins[pv]&&!isLocked(pv)){applySkin(pv);save()}}
- if(typeof INS!=='undefined')inocMusic(PAPER());paperRow()}
+ if(typeof inocModes!=='undefined')inocModes(on);if(typeof INS!=='undefined')inocMusic(PAPER());paperRow()}
 // título de niño pequeño
 {const t=$('#menu .title');const d=document.createElement('div');d.className='inocT';d.innerHTML=`<img class="inocF" src="${IMG}" alt=""><img class="sk-i inocW" src="data:image/svg+xml,${encodeURIComponent(INOC_TITLE)}" alt="lel game">`;t.after(d)}
 // en las notas de parche todas las versiones son la v67
-{const _n=notesRender;notesRender=function(){_n.apply(this,arguments);if(!INOC())return;document.querySelectorAll('#notesBody .pnV').forEach(e=>{e.textContent=e.textContent.replace(/v\s?\d+(\.\d+)*|\?\?\?/g,'v67')})}}
+{const _n=notesRender;notesRender=function(){_n.apply(this,arguments);if(!INOC())return;[...document.querySelectorAll('#notesBody .pnV')].slice(0,2).forEach(e=>{e.textContent=e.textContent.replace(/v\s?\d+(\.\d+)*|\?\?\?/g,'v67')})}}
 // la tienda: solo una skin
 {const _s=shopRender;shopRender=function(){_s.apply(this,arguments);const L=$('#shopList');
  if(!INOC()){if(!OWN.has('troll'))[...L.children].forEach(c=>{const im=c.querySelector&&c.querySelector('img');if(im&&im.src==INOC_TROLL)c.remove()});return}
@@ -3589,6 +3590,12 @@ function paperRow(){const st=$('#settings');if(!st)return;let r=$('#paperRow');i
 
 // skins en blanco y negro: en «el raro» la cara distinta se tiñe de color
 {const MONO=new Set(['troll','dibujito']);const _a=applySkin;applySkin=function(i){const r=_a.apply(this,arguments);document.body.classList.toggle('monoSk',!!(skins[cfg.skin]&&MONO.has(skins[cfg.skin].n)));return r};document.body.classList.toggle('monoSk',!!(skins[cfg.skin]&&MONO.has(skins[cfg.skin].n)))}
+
+// el 28 no hay ni noctiluca ni spread (vuelven solos al día siguiente)
+{const _a=ncApply;ncApply=function(){if(INOC()){document.body.classList.remove('noct');return}return _a.apply(this,arguments)}}
+{const _t=ncTryOn;ncTryOn=function(){if(INOC()){toast(t3('🖍️ hoy no: el papel se ha comido el mar','🖍️ not today: the paper ate the sea','🖍️ avui no: el paper s\'ha menjat el mar'));return}return _t.apply(this,arguments)}}
+{const _e=argEnable;argEnable=function(){if(INOC())return;return _e.apply(this,arguments)}}
+function inocModes(on){if(on){try{if(typeof ARG!=='undefined'&&ARG.on)argDisable()}catch(e){}document.body.classList.remove('noct')}else{try{if(cfg.noct&&V5.nc&&V5.nc.on)ncApply()}catch(e){}try{const k=skins[cfg.skin];if(k&&k.arg&&!ARG.on)argSkin(cfg.skin)}catch(e){}}}
 inocApply();setInterval(()=>{const on=INOC();if(PAPER()!=EMON){location.reload();return}if(on!=document.body.classList.contains('inoc'))inocApply()},60000);
 
 // ===== troleos en competitivo (skin troll) =====
