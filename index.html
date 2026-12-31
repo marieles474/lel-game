@@ -3930,6 +3930,25 @@ function nyApply(){const b=document.body,on=NY()&&cfg.ny;b.classList.toggle('nyt
 paintCfg();applyTheme(cfg.skin);
 
 
+
+// descripciones de las skins de la v2.0
+SKD["uvas"]={es:"se comió las doce uvas de golpe y ahora es morada. dice que da suerte, pero sobre todo da hipo",en:"ate all twelve grapes at once and now it is purple. it says it brings luck, but mostly hiccups",ca:"es va menjar els dotze raïms de cop i ara és morada. diu que porta sort, però sobretot singlot"};
+SKD["cotillón"]={es:"siempre lleva el gorrito puesto y el matasuegras en la boca. es el alma de todas las fiestas, aunque nadie la invitó",en:"always wears the party hat and the blower. the soul of every party, even though nobody invited it",ca:"sempre porta el barret posat i el matasogres a la boca. és l'ànima de totes les festes, encara que ningú la va convidar"};
+SKD["fuegos artificiales"]={es:"nació en el cielo a medianoche, entre chispas de colores. hace \"pum\" cada vez que sonríe",en:"born in the sky at midnight, among colourful sparks. it goes \"boom\" every time it smiles",ca:"va néixer al cel a mitjanit, entre espurnes de colors. fa \"pum\" cada cop que somriu"};
+SKD["2027"]={es:"lleva las gafas del año nuevo y no se las quita ni para dormir. ya está pensando en las de 2028",en:"wears the new year glasses and never takes them off, not even to sleep. already thinking about the 2028 ones",ca:"porta les ulleres de cap d'any i no se les treu ni per dormir. ja pensa en les del 2028"};
+SKD["medianoche"]={es:"es un reloj que siempre marca las doce. solo la consiguen quienes completan todo el evento de año nuevo",en:"a clock that always says twelve. only those who complete the whole new year event get it",ca:"és un rellotge que sempre marca les dotze. només l'aconsegueix qui completa tot l'esdeveniment de cap d'any"};
+SKD["champán"]={es:"siempre con la copa en la mano para brindar. tranquilos: es zumo de manzana con burbujas",en:"always holding a glass to toast. relax: it is sparkling apple juice",ca:"sempre amb la copa a la mà per brindar. tranquils: és suc de poma amb bombolles"};
+SKD["confeti"]={es:"vive dentro de un cañón de confeti y sale disparada en cada celebración. deja papelitos por todas partes",en:"lives inside a confetti cannon and shoots out at every celebration. leaves paper bits everywhere",ca:"viu dins d'un canó de confeti i surt disparada a cada celebració. deixa paperets per tot arreu"};
+SKD["serpentina"]={es:"se enreda en las serpentinas y ya ni intenta soltarse. le quedan bien",en:"gets tangled in streamers and no longer tries to get loose. they suit it",ca:"s'embolica amb les serpentines i ja ni intenta deslligar-se. li queden bé"};
+SKD["campanadas"]={es:"es la campana del reloj de la plaza. da doce \"dong\" seguidos y luego se queda dormida un año entero",en:"the bell of the town clock. rings twelve \"dongs\" in a row and then sleeps for a whole year",ca:"és la campana del rellotge de la plaça. fa dotze \"dong\" seguits i després dorm un any sencer"};
+SKD["gamer"]={es:"con los cascos puestos no oye a nadie. lleva desde 2019 diciendo \"una partida más y lo dejo\"",en:"with the headset on it hears no one. it has been saying \"one more game and i quit\" since 2019",ca:"amb els cascos posats no sent ningú. des del 2019 diu \"una partida més i ho deixo\""};
+SKD["chef"]={es:"cocina como nadie, pero solo sabe hacer una receta: tortilla de patatas. con cebolla, que nadie se enfade",en:"cooks like no one else, but only knows one recipe: spanish omelette. with onion, don't be mad",ca:"cuina com ningú, però només sap fer una recepta: truita de patates. amb ceba, que ningú s'enfadi"};
+SKD["rapero"]={es:"rima todo lo que dice, hasta la lista de la compra. la cadena de oro es de chocolate",en:"rhymes everything it says, even the shopping list. the gold chain is made of chocolate",ca:"rima tot el que diu, fins i tot la llista de la compra. la cadena d'or és de xocolata"};
+SKD["bombero"]={es:"apaga fuegos, rescata gatos de los árboles y aun así llega a tiempo a cada partida",en:"puts out fires, rescues cats from trees and still makes it to every game on time",ca:"apaga focs, rescata gats dels arbres i tot i així arriba a temps a cada partida"};
+SKD["lelo 2.0"]={es:"la versión mejorada del lelo de siempre. se actualizó solo y ahora lleva un visor que pone 2.0",en:"the upgraded version of the usual lelo. it updated itself and now wears a visor that says 2.0",ca:"la versió millorada del lelo de sempre. es va actualitzar sol i ara porta una visera que posa 2.0"};
+
+// la tarjeta secreta del 28 de diciembre ya no sale
+{const _n=notesRender;notesRender=function(){_n.apply(this,arguments);if(!INOC())document.querySelectorAll('#notesBody .pnSoon').forEach(e=>e.remove())}}
 // ===== las skins que tienes, arriba =====
 function skSort(){const g=$('#skGrid');if(!g)return;const idx=skEls.map((e,i)=>i);const L=i=>isLocked(i)?1:0;idx.sort((a,b)=>(L(a)-L(b))||a-b);idx.forEach(i=>g.append(skEls[i]))}
 {const _s=show;show=function(id){if(id=='skins')try{skSort()}catch(e){}return _s.apply(this,arguments)}}
