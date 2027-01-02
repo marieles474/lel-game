@@ -3697,7 +3697,9 @@ skEls[KID_I].classList.add('inocK');
 function inocApply(){const on=INOC();document.body.classList.toggle('inoc',on);document.body.classList.toggle('paper',PAPER());
  const v=$('#ver');if(v){if(!v.__o)v.__o=v.textContent;v.textContent=on?'v67':v.__o}
  if(on&&INOC_REAL()){if(!UNL.has('dibujito')){UNL.add('dibujito');try{achSave()}catch(e){}setTimeout(()=>toast('🖍️ ¡conseguiste la skin «dibujito» y el modo papel para siempre!'),1500)}}
- const tk=skins[TRL_I];if(on||OWN.has('troll')){tk.shop={p:67.67};delete tk.lock}else{delete tk.shop;tk.lock='solo se vendió el 28 de diciembre 🃏'}
+ // la troll ya no se vende. quien la tenga sin «dibujito» (que se da al entrar el 28) no la compró ese día: se le quita
+ const tk=skins[TRL_I];delete tk.shop;tk.lock='solo se vendió el 28 de diciembre 🃏';
+ if(OWN.has('troll')){if(UNL.has('dibujito'))UNL.add('troll');else{OWN.delete('troll');UNL.delete('troll');ownSave();if(cfg.skin==TRL_I){applySkin(0);save()}setTimeout(()=>toast('🃏 la skin «troll» solo se vendía el 28 de diciembre: se ha retirado'),1500)}try{achSave()}catch(e){}}
  skEls[TRL_I].classList.toggle('inocK',OWN.has('troll'));refreshLocks();
  if(on){if(!V5.inocEq&&cfg.skin!=KID_I&&cfg.skin!=TRL_I){V5.inocPrev=cfg.skin;V5.inocEq=1;v5s();applySkin(KID_I);save()}}
  else if(V5.inocEq){const pv=V5.inocPrev;V5.inocEq=0;delete V5.inocPrev;v5s();if(cfg.skin==KID_I&&pv!=null&&skins[pv]&&!isLocked(pv)){applySkin(pv);save()}}
@@ -3706,17 +3708,6 @@ function inocApply(){const on=INOC();document.body.classList.toggle('inoc',on);d
 {const t=$('#menu .title');const d=document.createElement('div');d.className='inocT';d.innerHTML=`<img class="inocF" src="${IMG}" alt=""><img class="sk-i inocW" src="data:image/svg+xml,${encodeURIComponent(INOC_TITLE)}" alt="lel game">`;t.after(d)}
 // en las notas de parche todas las versiones son la v67
 {const _n=notesRender;notesRender=function(){_n.apply(this,arguments);if(!INOC())return;[...document.querySelectorAll('#notesBody .pnV')].slice(0,2).forEach(e=>{e.textContent=e.textContent.replace(/v\s?\d+(\.\d+)*|\?\?\?/g,'v67')})}}
-// la tienda: solo una skin
-{const _s=shopRender;shopRender=function(){_s.apply(this,arguments);const L=$('#shopList');
- if(!INOC()){if(!OWN.has('troll'))[...L.children].forEach(c=>{const im=c.querySelector&&c.querySelector('img');if(im&&im.src==INOC_TROLL)c.remove()});return}
- L.innerHTML='';const h=mk('xmh','');h.textContent='🃏 oferta de un solo día 🃏';const sm=document.createElement('small');sm.textContent='solo queda esta skin. las demás se las comió el perro';h.append(sm);L.append(h);
- const k=skins[TRL_I],own=OWN.has(k.n),eq=cfg.skin==TRL_I;
- const c=mk('sc feat'+(own?' own':''),`<img class="sk-i" alt="" src="${k.s}"><b>${k.n}</b><span class="spr">${own?'tuya':'67,67 🪙'}</span><div class="sd">${k.d}</div>`);
- const b=mk('btn',own?(eq?'puesta':'equipar'):'comprar');
- b.onclick=()=>{if(own){if(!eq)applySkin(TRL_I)}else{if(coins<67.67){toast('te faltan '+(Math.round((67.67-coins)*100)/100).toString().replace('.',',')+' 🪙');beep(180,.15);return}
-   coins=Math.round((coins-67.67)*100)/100;svc();OWN.add(k.n);UNL.add(k.n);ownSave();try{achSave()}catch(e){}beep(900,.15);toast('compraste «troll» · problem?');skEls[TRL_I].classList.add('inocK');refreshLocks()}
-  $('#wal').innerHTML='🪙 <b>'+String(coins).replace('.',',')+'</b>';shopRender()};
- c.append(b);L.append(c)}}
 {const _a=admRender;admRender=function(){_a.apply(this,arguments);if(!AD.on||AD.mod)return;const B=$('#admBody');const t=mk('row','<span>🃏 update del 28 de diciembre</span>');t.style.cssText='width:100%;justify-content:center;font-weight:800;margin-top:10px';B.append(t);
  const p=localStorage.getItem('lelinocP')=='1';const b1=mk('btn',p?'quitar la prueba del 28':'probar la update del 28');b1.style.cssText='width:100%;min-width:0';b1.onclick=()=>{try{localStorage.setItem('lelinocP',p?'0':'1')}catch(e){}inocApply();admRender();toast(p?'prueba quitada':'🃏 modo 28 de diciembre activado (solo en este dispositivo)')};B.append(b1);
  const g=mk('admBossG','');TRK.forEach(([k,nm])=>{const b=mk('btn admBossB',nm);b.onclick=()=>{show('game');setTimeout(()=>trlEffect(k,'el admin'),300);setTimeout(()=>{if(!COMP.on)show('adm')},9000)};g.append(b)});B.append(mk('row','<span>probar troleos en ti</span>'));B.append(g)}}
