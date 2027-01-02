@@ -869,7 +869,10 @@ body.noct .btn:not(.skdUse):not(.cdGo):not(.psCl){background:linear-gradient(180
 body.noct #bPlay{background:linear-gradient(180deg,#22d3ee,#0891b2)!important;color:#022c33!important;box-shadow:0 5px 0 #155e75,0 0 30px rgba(34,211,238,.6)!important}
 body.noct #menu h1{color:#e0fbff;text-shadow:0 0 18px #22d3ee,0 0 40px #0891b2,0 4px 0 #082f49}
 body.noct #menu h1::after{content:' 🪼'}
-body.noct .pill,body.noct .sk,body.noct .sc,body.noct .ach,body.noct .tile,body.noct .skx,body.noct .skdBox:not(.skdHab){background:rgba(8,47,73,.78)!important;border-color:#67e8f9!important;color:#e0fbff!important;--ink:#e0fbff}
+body.noct .pill,body.noct .sk,body.noct .sc,body.noct .ach,body.noct .skx,body.noct .skdBox:not(.skdHab){background:rgba(8,47,73,.78)!important;border-color:#67e8f9!important;color:#e0fbff!important;--ink:#e0fbff}
+/* casillas sin !important: pinta, simón… les ponen su propio color */
+body.noct .tile{background:rgba(8,47,73,.78);border-color:#67e8f9;color:#e0fbff;--ink:#e0fbff}
+body .tile.on:not(.simB){background:var(--ok)!important}
 body.noct #fall img,body.noct #fall .face-img,body.noct #fall *{filter:grayscale(1) sepia(1) hue-rotate(150deg) saturate(3.2) brightness(1.05) drop-shadow(0 0 10px #22d3ee);opacity:.7}
 body.noct #xBack{background:rgba(8,47,73,.85)!important;color:#e0fbff!important;border-color:#67e8f9!important;box-shadow:0 0 16px rgba(34,211,238,.6)!important}
 body.noct #wal{background:rgba(8,47,73,.85)!important;color:#e0fbff!important;border-color:#67e8f9!important}
@@ -2168,7 +2171,7 @@ games.push(
  do{P.splice(0,9,1,2,3,4,5,6,7,8,0);let e=8,last=-1;for(let k=0;k<K;k++){const o=nb(e).filter(j=>j!=last),j=o[ri(0,o.length-1)];P[e]=P[j];P[j]=0;last=e;e=j}}while(P.join()==OK);
  const c=mk('cnt','toca una ficha junto al hueco'),g=mk('grid');g.style.cssText+=';grid-template-columns:repeat(3,1fr);width:min(76vw,300px,52vh);gap:6px';b.append(c,g);const cells=[];
  const draw=()=>cells.forEach((x,i)=>{x.textContent=P[i]||'';x.style.background=P[i]?(P[i]==i+1?'#b6f0c2':'#fff'):'transparent';x.style.borderColor=P[i]?'':'transparent'});
- for(let i=0;i<9;i++){const x=mk('tile','');x.style.cssText+=';display:flex;align-items:center;justify-content:center;font-size:2.2rem;font-weight:800;border:3px solid var(--ink);border-radius:12px;cursor:pointer';x.onpointerdown=()=>{const z=P.indexOf(0);if(!nb(z).includes(i))return;P[z]=P[i];P[i]=0;beep(480,.04);draw();if(P.join()==OK)end(true)};cells.push(x);g.append(x)}draw()}},
+ for(let i=0;i<9;i++){const x=mk('tile','');x.style.cssText+=';display:flex;align-items:center;justify-content:center;font-size:2.2rem;font-weight:800;color:#2b2400;border:3px solid var(--ink);border-radius:12px;cursor:pointer';x.onpointerdown=()=>{const z=P.indexOf(0);if(!nb(z).includes(i))return;P[z]=P[i];P[i]=0;beep(480,.04);draw();if(P.join()==OK)end(true)};cells.push(x);g.append(x)}draw()}},
 {name:'busca la cara',desc:'encuentra tu cara entre los emojis',time:7000,timeoutWin:false,start(b,end){const E=['😀','😃','😄','😁','😆','😅','😂','🙂','😊','😎','🤩','😜','😝','🤪','😺','😸'],cols=cfg.dl>=2?7:6,rows=cfg.dl>=2?9:7,N=cols*rows,t=ri(0,N-1),S=Math.floor(Math.min(b.clientWidth*.92/cols,(b.clientHeight-50)*.9/rows,56));
  const g=mk('','');g.style.cssText=`position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(${cols},${S}px);grid-auto-rows:${S}px`;const c=mk('cnt','¡encuentra tu cara!');b.append(c,g);
  for(let i=0;i<N;i++){const e=mk('','');e.style.cssText=`display:flex;align-items:center;justify-content:center;font-size:${Math.round(S*.78)}px;cursor:pointer;line-height:1`;if(i==t){e.innerHTML=`<img src="${IMG}" alt="" style="width:${Math.round(S*.84)}px;height:${Math.round(S*.84)}px;pointer-events:none">`;e.onpointerdown=()=>end(true)}else{e.textContent=E[ri(0,E.length-1)];e.onpointerdown=()=>{e.style.opacity=.25;beep(160,.05)}}g.append(e)}}},
