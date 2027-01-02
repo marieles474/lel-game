@@ -416,7 +416,6 @@ input[type=range]{height:28px;cursor:pointer;touch-action:pan-x}
 #xBack{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px));z-index:60;width:54px;height:54px;border-radius:50%;border:3px solid var(--ink,#2b2400);background:var(--card,#fff8d6);color:var(--ink,#2b2400);font:inherit;font-size:1.7rem;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 var(--ink,#2b2400);cursor:pointer;padding:0}
 #xBack:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink,#2b2400)}
 body[style*="--skc"] #xBack{background:color-mix(in srgb,var(--skc) 62%,#fff);color:#2b2400;border-color:#2b2400;box-shadow:0 4px 0 #2b2400}
-body.xmas #xBack{background:#fff;color:#b3121b;border-color:#7a0a10;box-shadow:0 4px 0 #7a0a10}
 body.arg #xBack{background:#0a0000!important;color:#ff2b2b!important;border-color:#ff2b2b!important;box-shadow:0 0 14px rgba(255,43,43,.55),0 4px 0 #3a0000!important;text-shadow:0 0 8px #ff2b2b}
 .hidBack{display:none!important}
 /* skin mariequetes */
@@ -549,7 +548,6 @@ body.news.news #bar i{background:linear-gradient(90deg,#d90429,#facc15)}
 /* botones del color de la skin */
 body[style*="--skc"] .btn:not(.skdUse){background:color-mix(in srgb,var(--skc) 62%,#fff)}
 body[style*="--skc"] #bSkins{background:color-mix(in srgb,var(--skc) 62%,#fff);color:#2b2400}
-body.xmas #bSkins{background:repeating-linear-gradient(-45deg,#fff 0 12px,#ffe1e1 12px 24px);color:#b3121b}
 body[style*="--skc"] .btn:not(.skdUse):hover{background:color-mix(in srgb,var(--skc) 85%,#fff)}
 /* animación de ganar / fallar */
 .res.resA{flex-direction:column;gap:4px;overflow:hidden;animation:raBg .3s ease-out both}
@@ -603,7 +601,6 @@ body[style*="--skc"] .btn:not(.skdUse):hover{background:color-mix(in srgb,var(--
 .fbShooter{position:absolute;font-size:46px;line-height:1;z-index:1;pointer-events:none;transform:scaleX(-1)}
 
 body.lite #fall,body.lite #fxf,body.lite #mdeco{display:none!important}
-body.lite #xsnow span:nth-child(n+8){display:none}
 body.lite .raFace img,body.lite .skdImg,body.lite .pnImg,body.lite .bkBall,body.lite .fbBall{filter:none!important}
 body.lite .pnImg,body.lite .skdImg{animation:none!important}
 body.lite .raP:nth-child(n+12){display:none}
@@ -1080,18 +1077,6 @@ body.nyth .setSec{background:rgba(30,27,75,.55)!important;border-color:#fbbf24!i
 body.nyth .setI{background:rgba(255,255,255,.12)!important;border-color:#fbbf24!important}
 body.nyth .msTab{background:rgba(30,27,75,.7)!important;color:#fde68a!important;border-color:#fbbf24!important}body.nyth .msTab.on{background:linear-gradient(160deg,#7c3aed,#db2777)!important;color:#fff!important}
 .screen{justify-content:safe center}
-/* navidad */
-#xsnow{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden;display:none}
-body.xmas #xsnow{display:block}
-body.xmas.ingame #xsnow{opacity:.35}
-#xsnow span{position:absolute;top:0;color:#fff;animation:fxfall linear infinite;opacity:.9;will-change:transform}
-body.xmas .btn:not(.skdUse){background:repeating-linear-gradient(-45deg,#fff 0 12px,#ffe1e1 12px 24px);color:#b3121b;--ink:#7a0a10;border-color:#7a0a10;box-shadow:0 5px 0 #7a0a10}
-body.xmas .btn:not(.skdUse):hover{background:#fff;color:#b3121b}
-body.xmas #bPlay{background:#1f9d55;color:#fff;border-color:#0b3b2c;box-shadow:0 5px 0 #0b3b2c}
-body.xmas .pill,body.xmas .sk,body.xmas .sc,body.xmas .ach,body.xmas .tile,body.xmas .skx,body.xmas .skdBox:not(.skdHab){background:#fff8f0;border-color:#7a0a10;--ink:#7a0a10}
-body.xmas #menu h1::after{content:' 🎄';}
-body.xmas .res{background:color-mix(in srgb,#0b3b2c 72%,transparent);color:#fff}
-body.xmas .res.ok{color:#7dffb0}body.xmas .res.bad{color:#ff8a8a}
 /* tienda de navidad */
 .xmh{grid-column:1/-1;background:linear-gradient(90deg,#b3121b,#1f9d55);color:#fff;border:3px solid #2b2400;border-radius:12px;padding:10px 12px;text-align:center;font-weight:800;font-size:1.05rem;box-shadow:0 4px 0 #2b2400;line-height:1.3}
 .xmh small{display:block;font-weight:700;opacity:.9;font-size:.9rem}
@@ -1184,7 +1169,6 @@ requestAnimationFrame(tick);addEventListener('load',function(){window.BOOTREADY=
   <div class="big">configuraciones</div>
   <div class="row">sonido <button class="btn" style="min-width:140px" id="tSound"></button></div>
   <div class="row">música <button class="btn" style="min-width:140px" id="tMus"></button></div>
-   <div class="row">navidad 🎄 <button class="btn" style="min-width:140px" id="tXmas"></button></div>
    <div class="row">modo ligero ⚡ <button class="btn" style="min-width:140px" id="tLite"></button></div>
    <div class="row mqrow">👑 ganar solo en 1 s <button class="btn" style="min-width:140px" id="tMqAuto"></button></div>
   <div class="row">volumen <input type="range" id="rVol" min="0" max="100" step="5"><b id="nVol">70</b></div>
@@ -2835,14 +2819,6 @@ HOW['basket']='¡toca para lanzar cuando el balón esté debajo del aro! mete 3 
 HOW['fútbol']='¡te toca chutar o parar! si chutas mete 3 goles; si eres portero para 3 tiros';
 // ---- navidad ----
 const XEND=new Date(2027,0,1).getTime(),XM=()=>Date.now()<XEND;
-const XS=document.createElement('div');XS.id='xsnow';document.body.prepend(XS);
-function xmasApply(){const b=document.body;if(!cfg.xmas){b.classList.remove('xmas');XS.innerHTML='';return}
- b.classList.add('xmas','themed');b.style.setProperty('--mbg','linear-gradient(180deg,#0b3b2c 0%,#145a3a 55%,#7f1d1d 100%)');b.style.setProperty('--mink','#ffffff');
- MD.innerHTML='';const em=['🎄','🎁','⛄','🎅','⭐','🔔','🦌','🍪'];for(let j=0;j<16;j++){const s=document.createElement('span');s.textContent=em[j%em.length];s.style.cssText=`left:${rnd(0,96)}%;--fs:${rnd(22,46)}px;--r:${rnd(-200,200)}deg;animation-duration:${rnd(9,18)}s;animation-delay:${-rnd(0,18)}s`;MD.append(s)}
- if(!XS.children.length)for(let j=0;j<18;j++){const s=document.createElement('span');s.textContent=j%3?'•':'❄';s.style.cssText=`left:${rnd(0,99)}%;font-size:${j%3?rnd(8,16):rnd(14,26)}px;animation-duration:${rnd(6,14)}s;animation-delay:${-rnd(0,14)}s;--r:${rnd(-180,180)}deg`;XS.append(s)}}
-{const _t=applyTheme;applyTheme=function(i){_t(i);xmasApply()}}
-$('#tXmas').onclick=()=>{cfg.xmas=!cfg.xmas;save();paintCfg();applyTheme(cfg.skin);beep(cfg.xmas?880:440,.1)};
-{const _p=paintCfg;paintCfg=function(){_p();$('#tXmas').textContent=cfg.xmas?'sí':'no'}}
 paintCfg();applyTheme(cfg.skin);
 // skins de navidad: se van el 1 de enero (si no las tienes)
 {const _v=skVis;skVis=()=>_v().filter(i=>!skins[i].xmas||XM()||OWN.has(skins[i].n))}
@@ -2871,7 +2847,6 @@ const MQI=skins.findIndex(k=>k.mq),isMQ=()=>CUR==='mariequetes';
 skEls[MQI].classList.add('mqonly');
 function mqCheck(){const on=isMQ();document.body.classList.toggle('isMQ',on);if(!on&&cfg.skin==MQI){applySkin(0);return}document.body.classList.toggle('mq',on&&cfg.skin==MQI)}
 {const _a=applySkin;applySkin=function(i){if(i==MQI&&!isMQ())i=0;_a(i);mqCheck()}}
-{const _x=xmasApply;xmasApply=function(){if(cfg.skin==MQI&&isMQ()){document.body.classList.remove('xmas');XS.innerHTML='';return}_x()}}
 {const _v=skVis;skVis=()=>_v().filter(i=>i!=MQI||isMQ())}
 // skin vpc714: solo la ve y la usa la cuenta vpc714
 Object.assign(MT,{'vpc714':['radial-gradient(circle at 50% 8%,#f4ffb0 0,#a5d64c 12%,#3f8f3a 30%,#1d5a26 55%,#0a2410 100%)','#fff8dc','🌴🍌🥭🐍🌿🗺️🧭🔥🦜']});
@@ -2879,7 +2854,6 @@ const VPI=skins.findIndex(k=>k.vp),isVP=()=>CUR==='vpc714';
 skEls[VPI].classList.add('vponly');
 function vpCheck(){const on=isVP();document.body.classList.toggle('isVP',on);if(!on&&cfg.skin==VPI){applySkin(0);return}document.body.classList.toggle('vp',on&&cfg.skin==VPI)}
 {const _a=applySkin;applySkin=function(i){if(i==VPI&&!isVP())i=0;_a(i);vpCheck()}}
-{const _x=xmasApply;xmasApply=function(){if(cfg.skin==VPI&&isVP()){document.body.classList.remove('xmas');XS.innerHTML='';return}_x()}}
 {const _v=skVis;skVis=()=>_v().filter(i=>i!=VPI||isVP())}
 setInterval(vpCheck,1500);vpCheck();if(cfg.skin==VPI)applySkin(VPI);
 // skin presentador: solo admins (mariequetes y vpc714)
@@ -2888,7 +2862,6 @@ const NWI=skins.findIndex(k=>k.news),isNW=()=>isMQ()||isVP();
 skEls[NWI].classList.add('nwonly');
 function nwCheck(){const on=isNW();document.body.classList.toggle('isNW',on);if(!on&&cfg.skin==NWI){applySkin(0);return}document.body.classList.toggle('news',on&&cfg.skin==NWI)}
 {const _a=applySkin;applySkin=function(i){if(i==NWI&&!isNW())i=0;_a(i);nwCheck()}}
-{const _x=xmasApply;xmasApply=function(){if(cfg.skin==NWI&&isNW()){document.body.classList.remove('xmas');XS.innerHTML='';return}_x()}}
 {const _v=skVis;skVis=()=>_v().filter(i=>i!=NWI||isNW())}
 setInterval(nwCheck,1500);nwCheck();if(cfg.skin==NWI)applySkin(NWI);
 // ¡ÚLTIMA HORA!
@@ -3903,11 +3876,11 @@ cfg.ny=cfg.ny!==false;
 {const st=$('#settings');const tx2=r=>r.querySelector('button.btn,input');
  const mkSec=(ic,t)=>{const c=document.createElement('div');c.className='setSec';const h=document.createElement('div');h.className='setH';h.innerHTML=`<b>${ic}</b><span></span>`;h.querySelector('span').textContent=t;c.append(h);return c};
  // fila nueva: tema de año nuevo
- const nyR=document.createElement('div');nyR.className='row';nyR.id='nyRow';nyR.append(document.createTextNode('año nuevo 🎆 '));const nyB=document.createElement('button');nyB.className='btn';nyB.style.minWidth='140px';nyB.id='tNY';nyR.append(nyB);st.insertBefore(nyR,$('#tXmas').parentElement.nextSibling);
+ const nyR=document.createElement('div');nyR.className='row';nyR.id='nyRow';nyR.append(document.createTextNode('año nuevo 🎆 '));const nyB=document.createElement('button');nyB.className='btn';nyB.style.minWidth='140px';nyB.id='tNY';nyR.append(nyB);st.insertBefore(nyR,$('#tLite').closest('.row'));
  const top=document.createElement('div');top.className='setTop';[$('#bNotes'),$('#bPerf')].forEach(x=>{if(x)top.append(x)});if(top.children.length<2)top.style.gridTemplateColumns='1fr';st.insertBefore(top,st.firstChild);
  const big=st.querySelector('.big');big.textContent='⚙️ '+t3('configuraciones','settings','configuració');st.insertBefore(big,top);
- const G=[['🔊',t3('sonido','sound','so'),['tSound','tMus','rVol']],['🎨',t3('apariencia','look','aparença'),['tXmas','tNY','tFx','rBn','tLite']],['🎮',t3('juego','game','joc'),['tDiff','tLang','tMqAuto']],['☁️',t3('cuenta y nube','account & cloud','compte i núvol'),['cloudInfo','devInfo']]];
- const IC={tSound:'🔊',tMus:'🎧',rVol:'🔉',tXmas:'🎄',tNY:'🎆',tFx:'✨',rBn:'😄',tLite:'⚡',tDiff:'💪',tLang:'🌍',tMqAuto:'👑'};
+ const G=[['🔊',t3('sonido','sound','so'),['tSound','tMus','rVol']],['🎨',t3('apariencia','look','aparença'),['tNY','tFx','rBn','tLite']],['🎮',t3('juego','game','joc'),['tDiff','tLang','tMqAuto']],['☁️',t3('cuenta y nube','account & cloud','compte i núvol'),['cloudInfo','devInfo']]];
+ const IC={tSound:'🔊',tMus:'🎧',rVol:'🔉',tNY:'🎆',tFx:'✨',rBn:'😄',tLite:'⚡',tDiff:'💪',tLang:'🌍',tMqAuto:'👑'};
  const back=st.querySelector('[data-back]');
  G.forEach(([ic,t,ids])=>{const c=mkSec(ic,t);ids.forEach(id=>{const el=document.getElementById(id);if(!el)return;const r=el.classList.contains('row')?el:el.closest('.row');if(!r)return;r.classList.add('setR');if(IC[id]&&!r.querySelector('.setI')){const i=document.createElement('i');i.className='setI';i.textContent=IC[id];r.prepend(i)}c.append(r)});st.insertBefore(c,back);if(ic=='🎨')st.__ap=c});
  // filas que se añaden luego (noctiluca, modo papel…) van a "apariencia"
@@ -3926,7 +3899,6 @@ function nyCount(){const e=$('#nyCd');if(!e)return;const T27=new Date(2027,0,1).
  if(ms>0){const t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t/60)%60,sc=t%60,p=n=>String(n).padStart(2,'0');e.textContent='⏳ '+t3('2027 en ','2027 in ','2027 en ')+h+':'+p(m)+':'+p(sc)}else e.textContent='🎆 '+t3('¡feliz 2027!','happy 2027!','feliç 2027!')}
 function nyApply(){const b=document.body,on=NY()&&cfg.ny;b.classList.toggle('nyth',on);let cd=$('#nyCd');
  if(!on){if(cd)cd.remove();clearInterval(NYI);NYI=0;NYFX.innerHTML='';return}
- b.classList.remove('xmas');try{XS.innerHTML=''}catch(e){}
  {b.classList.add('themed');b.style.setProperty('--mbg','radial-gradient(ellipse at 50% 0%,#4c1d95 0%,#1e1b4b 45%,#0b1026 100%)');b.style.setProperty('--mink','#ffffff');
   MD.innerHTML='';const em=['🎆','🥂','🍾','🎉','✨','🕛','🍇','🎊','⭐'];for(let j=0;j<16;j++){const s=document.createElement('span');s.textContent=em[j%em.length];s.style.cssText=`left:${rnd(0,96)}%;--fs:${rnd(22,46)}px;--r:${rnd(-200,200)}deg;animation-duration:${rnd(9,18)}s;animation-delay:${-rnd(0,18)}s`;MD.append(s)}}
  if(!cd){cd=document.createElement('div');cd.id='nyCd';const t=$('#menu .title');t.after(cd)}nyCount();
